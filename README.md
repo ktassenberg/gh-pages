@@ -1,6 +1,6 @@
 # Personal website
 
-Karl Tassenberg’s engineering and research portfolio for [GitHub Pages](https://ktassenberg.github.io/). Built with Vite, React, TypeScript and Mantine. The homepage features public repositories, `/cv/` holds the detailed CV and `/denmap/` presents the DenMap case study. Each page has a static HTML entry for direct links and sharing previews. React Router handles navigation between them in the browser.
+Karl Tassenberg’s engineering and research portfolio at [ktassenberg.co.uk](https://ktassenberg.co.uk/). Built with Vite, React, TypeScript and Mantine and hosted on GitHub Pages. The homepage features public repositories, `/cv/` holds the detailed CV and `/denmap/` presents the DenMap case study. Each page has a static HTML entry for direct links and sharing previews. React Router handles navigation between them in the browser.
 
 ## Run locally
 
@@ -39,8 +39,8 @@ Playwright starts a temporary preview on port 4173. Stop any other preview on th
 - Run `pnpm portrait /path/to/photo.png` to regenerate the optimised portrait and social preview with Sharp. Include the resulting images in the repo.
 - To refresh the download, work from a temporary copy of the general CV sources. In the copy, keep only the email link in `shared/personal_details.tex`’s `\contactline` definition and preserve `\researchlink`. Compile the general PDF twice with pdflatex. Check the text with `pdftotext` and the link annotations with `pdfinfo -url` before replacing `public/Karl_Tassenberg_CV.pdf`. Both the number and its telephone link must be absent. Keep the private sources outside this repository.
 
-## Publish manually
+## Publish
 
-The Vite base is `/`. To publish at `https://ktassenberg.github.io/`, use the [GitHub Pages user site](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) repository `ktassenberg.github.io`. The default project URL for the `gh-pages` repository serves the site under a subdirectory, where root-relative asset paths would break. For a custom domain served at its root, update the absolute sharing URLs in all three HTML files.
+The Vite base is `/` and production serves the site at the root of `https://ktassenberg.co.uk/`. If the domain changes, update the absolute URLs in the three HTML files, `public/robots.txt` and `public/sitemap.xml`.
 
-After the workflow is on the default branch, choose **GitHub Actions** as the source under **Settings → Pages**. Under **Actions → Deploy portfolio to GitHub Pages**, select **Run workflow** on the intended branch. The workflow installs locked dependencies, runs lint and Vitest, builds and deploys only `dist/`. Pushing changes alone does not publish the site.
+GitHub Pages uses **GitHub Actions** as the source under **Settings → Pages**. Pushes to `main` trigger the **Check and deploy portfolio** workflow. You can also select **Run workflow** on `main` from the Actions tab. The workflow installs locked dependencies, runs lint and Vitest, builds and deploys only `dist/`.
