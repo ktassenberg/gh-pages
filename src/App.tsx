@@ -1,4 +1,5 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useMatches } from "react-router"
 import { twMerge } from "tailwind-merge"
 import {
   ActionIcon,
@@ -44,11 +45,10 @@ import {
   type RepositoryProject,
 } from "./portfolio"
 import portrait from "./assets/karl.webp"
-import DenMapCaseStudy from "./DenMapCaseStudy"
 import lattice from "./assets/lattice.svg"
 import styles from "./App.module.css"
 
-const homePath = import.meta.env.BASE_URL
+const homePath = "/"
 const cvPath = homePath + "cv/"
 const cvSections = [
   { label: "Selected work", href: "#work" },
@@ -56,8 +56,6 @@ const cvSections = [
   { label: "Experience and education", href: "#experience" },
   { label: "Publications", href: "#publications" },
 ]
-
-type PortfolioPage = "home" | "cv" | "denmap"
 
 const contentWidth = "mx-auto w-(--content)"
 const sectionSpacing = "py-[clamp(52px,5.4vw,80px)] narrow:py-[42px]"
@@ -85,7 +83,8 @@ const ThemeToggle = () => {
   )
 }
 
-export const Header = ({ page = "home" }: { page?: PortfolioPage }) => {
+export const Header = () => {
+  const { pathname } = useLocation()
   const [opened, { toggle, close }] = useDisclosure()
   const header = useClickOutside<HTMLElement>(close)
   const burger = useRef<HTMLButtonElement>(null)
@@ -109,14 +108,14 @@ export const Header = ({ page = "home" }: { page?: PortfolioPage }) => {
           "flex h-[calc(var(--bar)-1px)] items-center gap-[clamp(28px,4vw,65px)] tablet:gap-5 compact:gap-2.5",
         )}
       >
-        <a
-          href={homePath}
+        <Link
+          to={homePath}
           className="mr-auto pb-[5px] font-serif text-[2.35rem] leading-none font-bold tracking-[-.08em] narrow:text-[2rem]"
           onClick={close}
           aria-label="KT. Karl Tassenberg home"
         >
           KT<span className="text-accent">.</span>
-        </a>
+        </Link>
         <Burger
           ref={burger}
           className="hidden compact:order-1 compact:flex"
@@ -137,21 +136,20 @@ export const Header = ({ page = "home" }: { page?: PortfolioPage }) => {
           data-open={opened}
           aria-label="Main"
         >
-          <a href={page === "home" ? "#projects" : homePath + "#projects"} onClick={close}>
+          <Link to={pathname === homePath ? "#projects" : homePath + "#projects"} onClick={close}>
             Projects
-          </a>
-          <a
-            href={cvPath}
-            aria-current={page === "cv" ? "page" : undefined}
+          </Link>
+          <NavLink
+            to={cvPath}
             className="aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-[5px]"
             onClick={close}
           >
             CV
-          </a>
+          </NavLink>
         </nav>
         <Button
-          component="a"
-          href="#contact"
+          component={Link}
+          to="#contact"
           variant="outline"
           className={twMerge(darkOutline, "h-10 px-[17px] narrow:h-9 narrow:px-[11px]")}
           onClick={close}
@@ -210,15 +208,21 @@ const Introduction = () => {
           </p>
           <div className="mt-[31px] flex flex-wrap items-center gap-[26px] text-ink tablet:gap-[18px] compact:gap-x-[14px] narrow:mt-[23px] narrow:justify-center narrow:gap-x-[22px] phone:mx-auto phone:max-w-[300px]">
             <Button
-              component="a"
-              href="#projects"
+              component={Link}
+              to="#projects"
               size="md"
               className="mr-1 narrow:mr-0 phone:w-full"
               rightSection={<IconArrowDown size={18} aria-hidden />}
             >
               View projects
             </Button>
-            <Button component="a" href={cvPath} variant="outline" size="md" className={darkOutline}>
+            <Button
+              component={Link}
+              to={cvPath}
+              variant="outline"
+              size="md"
+              className={darkOutline}
+            >
               View CV
             </Button>
           </div>
@@ -279,8 +283,8 @@ const RepositoryCard = ({ project }: { project: RepositoryProject }) => (
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
         {project.caseStudy && (
           <Button
-            component="a"
-            href={project.caseStudy}
+            component={Link}
+            to={project.caseStudy}
             rightSection={<IconArrowRight size={18} aria-hidden />}
           >
             Read case study
@@ -306,6 +310,7 @@ const RepositoryCard = ({ project }: { project: RepositoryProject }) => (
 const PersonalProjects = () => (
   <section
     id="projects"
+    tabIndex={-1}
     className={twMerge(contentWidth, sectionSpacing)}
     aria-labelledby="projects-title"
   >
@@ -334,9 +339,9 @@ const CVIntroduction = () => (
       </Button>
       <nav className={styles.cvSections} aria-label="CV sections">
         {cvSections.map(({ label, href }) => (
-          <a className={styles.link} key={href} href={href}>
+          <Link className={styles.link} key={href} to={href}>
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
     </div>
@@ -412,9 +417,9 @@ export const Work = () => {
             <p>{selected.detail}</p>
             <Tags skills={selected.skills} />
             {selected.caseStudy && (
-              <a className={styles.link} href={selected.caseStudy}>
+              <Link className={styles.link} to={selected.caseStudy}>
                 Read case study <IconArrowRight size={18} aria-hidden />
-              </a>
+              </Link>
             )}
             {selected.repository && (
               <a className={styles.link} href={selected.repository}>
@@ -516,38 +521,55 @@ const Publications = () => {
   )
 }
 
-const App = ({ page = "home" }: { page?: PortfolioPage }) => {
+export const HomePage = () => (
+  <>
+    <Introduction />
+    <PersonalProjects />
+  </>
+)
+
+export const CVPage = () => (
+  <>
+    <CVIntroduction />
+    <Work />
+    <Skills />
+    <Career />
+    <Publications />
+  </>
+)
+
+const App = () => {
+  const { pathname, hash } = useLocation()
+  const previousPathname = useRef(pathname)
+  const main = useRef<HTMLElement>(null)
+  const title = useMatches().at(-1)?.handle
+
+  useEffect(() => {
+    if (typeof title === "string") document.title = title
+
+    if (previousPathname.current !== pathname) {
+      previousPathname.current = pathname
+      const target = document.getElementById(hash.slice(1)) ?? main.current
+      target?.focus({ preventScroll: true })
+    }
+  }, [pathname, hash, title])
+
   return (
     <>
       <a href="#main" className="fixed top-[-100px] left-5 z-20 bg-surface p-2.5 focus:top-3">
         Skip to content
       </a>
-      <Header page={page} />
-      <main id="main">
-        {page === "home" && (
-          <>
-            <Introduction />
-            <PersonalProjects />
-          </>
-        )}
-        {page === "denmap" && <DenMapCaseStudy />}
-        {page === "cv" && (
-          <>
-            <CVIntroduction />
-            <Work />
-            <Skills />
-            <Career />
-            <Publications />
-          </>
-        )}
+      <Header />
+      <main id="main" ref={main} tabIndex={-1}>
+        <Outlet />
       </main>
       <footer id="contact" className="bg-footer-surface text-footer-ink">
         <div className={twMerge(contentWidth, sectionSpacing)}>
           <div className="mb-[30px] flex items-center justify-between gap-5 narrow:mb-6 phone:flex-wrap">
             <h2 className="mb-0 text-footer-ink">Get in touch</h2>
-            <a className={twMerge(profileLink, "text-footer-accent")} href="#top">
+            <Link className={twMerge(profileLink, "text-footer-accent")} to="#top">
               Back to top <IconArrowUp size={18} aria-hidden />
-            </a>
+            </Link>
           </div>
           <div className="mt-[31px] flex flex-wrap items-center gap-[26px] tablet:gap-[18px] compact:gap-x-[14px] narrow:mt-[23px] narrow:gap-x-[22px]">
             <a
@@ -561,6 +583,7 @@ const App = ({ page = "home" }: { page?: PortfolioPage }) => {
           </div>
         </div>
       </footer>
+      <ScrollRestoration />
     </>
   )
 }

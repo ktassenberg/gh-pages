@@ -83,6 +83,47 @@ test("mobile layout, collapsible navigation and anchor scrolling", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
 })
 
+test("portfolio links keep the document and restore scroll through browser history", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const initialDocument = await page.evaluateHandle(() => document)
+  const documentRequests: string[] = []
+  page.on("request", request => {
+    if (request.resourceType() === "document") documentRequests.push(request.url())
+  })
+
+  await page.getByRole("link", { name: "View CV" }).press("Enter")
+  await expect(page).toHaveURL("/cv/")
+  await expect(page).toHaveTitle("Curriculum vitae | Karl Tassenberg")
+  await expect(page.getByRole("main")).toBeFocused()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+  await page.getByRole("button", { name: "DenMap" }).click()
+  const cvScroll = await page.evaluate(() => window.scrollY)
+  expect(cvScroll).toBeGreaterThan(0)
+  await page.getByRole("link", { name: "Read case study" }).click()
+  await expect(page).toHaveURL("/denmap/")
+  await expect(page).toHaveTitle("DenMap case study | Karl Tassenberg")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+  await page.goBack()
+  await expect(page).toHaveURL("/cv/")
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(cvScroll)
+  await page.goForward()
+  await expect(page).toHaveURL("/denmap/")
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+  await page.getByRole("link", { name: "Projects", exact: true }).click()
+  await expect(page).toHaveURL("/#projects")
+  await expect(page).toHaveTitle(/Karl Tassenberg.*Materials Scientist/)
+  await expect(page.getByRole("region", { name: "Personal projects" })).toBeFocused()
+  await expect(page.getByRole("heading", { name: "Personal projects" })).toBeInViewport()
+  expect(await initialDocument.evaluate(original => original === document)).toBe(true)
+  expect(documentRequests).toEqual([])
+})
+
 test("the DenMap case study opens from projects and reloads at its own URL", async ({
   page,
 }, testInfo) => {

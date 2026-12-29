@@ -5,7 +5,9 @@ import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import "@testing-library/jest-dom/vitest"
 import { afterEach, describe, expect, test, vi } from "vitest"
-import App, { Header, Work } from "./App"
+import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router"
+import { Header, Work } from "./App"
+import { routes } from "./routes"
 import { projects, publications } from "./portfolio"
 
 // jsdom has no layout engine. The browser suite checks real responsive behaviour.
@@ -18,12 +20,27 @@ vi.stubGlobal(
   },
 )
 
+vi.stubGlobal("scrollTo", vi.fn())
+
 afterEach(cleanup)
 
 const setup = (component: ReactElement) => {
   const user = userEvent.setup()
-  render(<MantineProvider env="test">{component}</MantineProvider>)
+  render(
+    <MantineProvider env="test">
+      <MemoryRouter>{component}</MemoryRouter>
+    </MantineProvider>,
+  )
   return user
+}
+
+const renderPage = (path = "/") => {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <MantineProvider env="test">
+      <RouterProvider router={router} />
+    </MantineProvider>,
+  )
 }
 
 describe("navigation menu", () => {
@@ -165,7 +182,7 @@ describe("selected work", () => {
 
 describe("public portfolio", () => {
   test("provides a single main heading and a skip link to the main landmark", () => {
-    setup(<App />)
+    renderPage()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Karl Tassenberg")
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
       "href",
@@ -174,12 +191,12 @@ describe("public portfolio", () => {
   })
 
   test("leads to the repository section and the separate CV", () => {
-    setup(<App />)
+    renderPage()
     const main = within(screen.getByRole("main"))
     const projectSection = main.getByRole("region", { name: "Personal projects" })
     expect(main.getByRole("link", { name: "View projects" })).toHaveAttribute(
       "href",
-      "#" + projectSection.id,
+      "/#" + projectSection.id,
     )
     expect(main.getByRole("link", { name: "View CV" })).toHaveAttribute(
       "href",
@@ -190,7 +207,7 @@ describe("public portfolio", () => {
   })
 
   test("links to the DenMap case study, source and publication", () => {
-    setup(<App />)
+    renderPage()
     const project = within(screen.getByRole("article"))
     expect(project.getByRole("heading", { name: "DenMap" })).toBeInTheDocument()
     expect(project.getByRole("link", { name: "Read case study" })).toHaveAttribute(
@@ -209,7 +226,7 @@ describe("public portfolio", () => {
   })
 
   test("connects the DenMap results and research application to the published studies", () => {
-    setup(<App page="denmap" />)
+    renderPage("/denmap/")
     const study = within(screen.getByRole("article"))
     expect(study.getByRole("heading", { level: 1 })).toHaveTextContent("DenMap")
     expect(study.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
@@ -236,7 +253,7 @@ describe("public portfolio", () => {
   })
 
   test("includes an accessible explanation and credit for both published figures", () => {
-    setup(<App page="denmap" />)
+    renderPage("/denmap/")
     const figures = screen.getAllByRole("figure")
     expect(figures).toHaveLength(2)
     for (const figure of figures) {
@@ -254,7 +271,7 @@ describe("public portfolio", () => {
   })
 
   test("links back to the home projects and to each section of the CV", () => {
-    setup(<App page="cv" />)
+    renderPage("/cv/")
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Curriculum vitae")
     const nav = within(screen.getByRole("navigation", { name: "Main" }))
     expect(nav.getByRole("link", { name: "Projects" })).toHaveAttribute(
@@ -274,14 +291,14 @@ describe("public portfolio", () => {
   })
 
   test("offers the public PDF as a download relative to the configured base", () => {
-    setup(<App page="cv" />)
+    renderPage("/cv/")
     const cv = screen.getByRole("link", { name: "Download CV" })
     expect(cv).toHaveAttribute("href", import.meta.env.BASE_URL + "Karl_Tassenberg_CV.pdf")
     expect(cv).toHaveAttribute("download")
   })
 
   test("offers email contact without publishing a phone link", () => {
-    setup(<App />)
+    renderPage()
     const footer = within(screen.getByRole("contentinfo"))
     const email = footer.getByRole("link", { name: "ktassenberg@hotmail.com" })
     expect(email).toHaveAttribute("href", "mailto:ktassenberg@hotmail.com")
@@ -291,7 +308,7 @@ describe("public portfolio", () => {
   test.each(["home", "cv", "denmap"] as const)(
     "shows public profile links in the %s footer",
     page => {
-      setup(<App page={page} />)
+      renderPage(page === "home" ? "/" : `/${page}/`)
       const footer = within(screen.getByRole("contentinfo"))
       expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
         "href",
@@ -305,7 +322,7 @@ describe("public portfolio", () => {
   )
 
   test("pairs every publication title with its DOI link", () => {
-    setup(<App page="cv" />)
+    renderPage("/cv/")
     const section = within(screen.getByRole("region", { name: "Selected publications" }))
     for (const paper of Object.values(publications)) {
       const title = section.getByRole("heading", { name: paper.title })

@@ -1,9 +1,11 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+import { createBrowserRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
 import { createTheme, MantineProvider } from "@mantine/core"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/source-serif-4"
-import App from "./App"
+import { routes } from "./routes"
 import "./index.css"
 
 const theme = createTheme({
@@ -30,12 +32,12 @@ const theme = createTheme({
 })
 
 const root = document.getElementById("root")!
-const { page } = root.dataset
+const router = createBrowserRouter(routes)
 
 createRoot(root).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="auto">
-      <App page={page === "cv" || page === "denmap" ? page : "home"} />
+      <RouterProvider router={router} />
     </MantineProvider>
   </StrictMode>,
 )

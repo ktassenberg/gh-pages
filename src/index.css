@@ -83,7 +83,6 @@
 @layer base {
   :root {
     scroll-padding-top: var(--bar);
-    scroll-behavior: smooth;
   }
 
   body {
@@ -130,9 +129,6 @@
     outline-offset: 5px;
   }
   @media (prefers-reduced-motion: reduce) {
-    :root {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {

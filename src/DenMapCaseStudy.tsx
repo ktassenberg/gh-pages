@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core"
+import { Link } from "react-router"
 import { IconArrowDown, IconBrandGithub } from "@tabler/icons-react"
 import comparison from "./assets/denmap-comparison.jpg"
 import coreMap from "./assets/denmap-core-map.png"
@@ -38,9 +39,9 @@ const DenMapCaseStudy = () => (
             >
               View source on GitHub
             </Button>
-            <a href="#results">
+            <Link to="#results">
               See results <IconArrowDown size={17} aria-hidden />
-            </a>
+            </Link>
           </div>
         </div>
         <figure>

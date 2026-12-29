@@ -1,6 +1,6 @@
 # Personal website
 
-Karl Tassenberg’s engineering and research portfolio for [GitHub Pages](https://ktassenberg.github.io/). Built with Vite, React, TypeScript and Mantine. The homepage features public repositories, `/cv/` holds the detailed CV and `/denmap/` presents the DenMap case study.
+Karl Tassenberg’s engineering and research portfolio for [GitHub Pages](https://ktassenberg.github.io/). Built with Vite, React, TypeScript and Mantine. The homepage features public repositories, `/cv/` holds the detailed CV and `/denmap/` presents the DenMap case study. Each page has a static HTML entry for direct links and sharing previews. React Router handles navigation between them in the browser.
 
 ## Run locally
 
