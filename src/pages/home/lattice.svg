@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 420" fill="none">
+  <defs>
+    <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.1" fill="#69a8ab" opacity=".5"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset="50%" stop-color="white"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="mask"><rect width="580" height="420" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="580" height="420" fill="url(#dots)" mask="url(#mask)"/>
+  <g stroke="#75b1b3" stroke-width="1">
+    <circle cx="290" cy="210" r="181" stroke-opacity=".64"/>
+    <circle cx="290" cy="210" r="194" stroke-opacity=".5" stroke-dasharray="2 6"/>
+    <path opacity=".65" d="M18 246 81 217 130 293 57 310 81 217 129 131 172 169M130 293 185 349 228 302M81 217 160 211M397 73 463 80 516 143 468 179 463 80 429 122 516 143 568 114M468 179 510 243 453 288 468 179"/>
+  </g>
+  <g fill="#16888e">
+    <circle cx="81" cy="217" r="5"/><circle cx="130" cy="293" r="6"/>
+    <circle cx="129" cy="131" r="3.5"/><circle cx="463" cy="80" r="4"/>
+    <circle cx="468" cy="179" r="6"/><circle cx="453" cy="288" r="3.5"/>
+  </g>
+  <g fill="#8bc6c7">
+    <circle cx="18" cy="246" r="2.6"/><circle cx="57" cy="310" r="3"/>
+    <circle cx="185" cy="349" r="4"/><circle cx="397" cy="73" r="4.2"/>
+    <circle cx="516" cy="143" r="5"/><circle cx="568" cy="114" r="2.5"/>
+    <circle cx="510" cy="243" r="3"/>
+  </g>
+</svg>
