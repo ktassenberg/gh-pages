@@ -1,11 +1,10 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[]) => {
+const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[], screenshot: string) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (!response.ok()) errors.push(response.url()) })
-  await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 
@@ -19,14 +18,19 @@ const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[]) => 
     await Promise.all([...document.images].map(image => image.decode()))
     window.scrollTo(0, 0)
   })
-  await page.screenshot({ path: testInfo.outputPath('portfolio.png'), fullPage: true })
+  await page.screenshot({ path: testInfo.outputPath(screenshot), fullPage: true })
   expect(errors).toEqual([])
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(scan.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
 }
 
-test('desktop layout and keyboard focus through the project dialog', async ({ page }, testInfo) => {
-  await checkLayout(page, testInfo, [768, 1024, 1440])
+test('desktop navigation and keyboard focus through the project dialog', async ({ page }, testInfo) => {
+  await page.goto('./')
+  await checkLayout(page, testInfo, [1024, 1440], 'home.png')
+  await expect(page.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
+  await page.getByRole('link', { name: 'View CV' }).click()
+  await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
+  await checkLayout(page, testInfo, [768, 1440], 'cv.png')
   await page.getByRole('radio', { name: 'All' }).focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
@@ -44,20 +48,30 @@ test('desktop layout and keyboard focus through the project dialog', async ({ pa
 })
 
 test('mobile layout, collapsible navigation and anchor scrolling', async ({ page }, testInfo) => {
-  await checkLayout(page, testInfo, [320, 360, 390])
+  await page.goto('./')
+  await checkLayout(page, testInfo, [320, 360, 390], 'home-mobile.png')
   await page.getByRole('button', { name: 'Navigation menu' }).click()
-  await page.getByRole('link', { name: 'Publications' }).click()
-  await expect(page).toHaveURL(/#publications$/)
-  await expect(page.getByRole('navigation')).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'Selected publications' })).toBeInViewport()
+  await page.getByRole('link', { name: 'CV', exact: true }).click()
+  await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
+  await checkLayout(page, testInfo, [320, 390], 'cv-mobile.png')
+  const menu = page.getByRole('button', { name: 'Navigation menu' })
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await menu.click()
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await expect(page).toHaveURL(/\/gh-pages\/#projects$/)
+  await expect(page.getByRole('heading', { name: 'Personal projects' })).toBeInViewport()
   await page.getByRole('link', { name: 'Get in touch' }).click()
   await expect(page.locator('a[href^="mailto:"]')).toBeInViewport()
   await page.getByRole('link', { name: 'Back to top' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 })
 
-test('the public CV downloads from the Pages subdirectory', async ({ page }) => {
-  await page.goto('./')
+test('the CV page opens directly and serves the public PDF', async ({ page }) => {
+  const cv = await page.goto('./cv/')
+  expect(cv?.ok()).toBe(true)
+  await expect(page).toHaveTitle(/Curriculum vitae/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Curriculum vitae' })).toBeVisible()
   const pending = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download CV' }).click()
   const download = await pending

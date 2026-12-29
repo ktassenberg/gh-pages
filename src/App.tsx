@@ -2,19 +2,28 @@ import { useRef, useState } from 'react'
 import { Burger, Button, Modal, SegmentedControl, SimpleGrid, Timeline } from '@mantine/core'
 import { useClickOutside, useDisclosure } from '@mantine/hooks'
 import {
-  IconArrowUp, IconArrowUpRight, IconBrandGithub, IconBrain, IconCode, IconCpu,
+  IconArrowDown, IconArrowUp, IconArrowUpRight, IconBrandGithub, IconBrain, IconCode, IconCpu,
   IconDeviceDesktopCode, IconDownload, IconMail, IconMathFunction, IconMicroscope, IconSchool,
 } from '@tabler/icons-react'
 import {
-  contact, education, experience, filterProjects, projects, publications, skills,
-  type Project, type ProjectFilter,
+  contact, education, experience, filterProjects, personalProjects, projects, publications, skills,
+  type Project, type ProjectFilter, type RepositoryProject,
 } from './portfolio'
 import portrait from './assets/karl.webp'
 import styles from './App.module.css'
 
-const navigation = ['Work', 'Skills', 'Experience', 'Publications']
+const homePath = import.meta.env.BASE_URL
+const cvPath = homePath + 'cv/'
+const cvSections = [
+  { label: 'Selected work', href: '#work' },
+  { label: 'Technical skills', href: '#skills' },
+  { label: 'Experience and education', href: '#experience' },
+  { label: 'Publications', href: '#publications' },
+]
 
-export const Header = () => {
+type PortfolioPage = 'home' | 'cv'
+
+export const Header = ({ page = 'home' }: { page?: PortfolioPage }) => {
   const [opened, { toggle, close }] = useDisclosure()
   const header = useClickOutside<HTMLElement>(close)
   const burger = useRef<HTMLButtonElement>(null)
@@ -28,15 +37,18 @@ export const Header = () => {
         }
       }}>
       <div className={styles.bar}>
-        <a href="#top" className={styles.logo} onClick={close} aria-label="KT. Karl Tassenberg home">
+        <a href={homePath} className={styles.logo} onClick={close} aria-label="KT. Karl Tassenberg home">
           KT<span>.</span>
         </a>
         <Burger ref={burger} className={styles.menu} opened={opened} onClick={toggle}
           aria-expanded={opened} aria-controls="navigation" aria-label="Navigation menu" size="sm" />
         <nav id="navigation" className={styles.nav} data-open={opened} aria-label="Main">
-          {navigation.map(item => (
-            <a key={item} href={'#' + item.toLowerCase()} onClick={close}>{item}</a>
-          ))}
+          <a href={page === 'home' ? '#projects' : homePath + '#projects'} onClick={close}>
+            Projects
+          </a>
+          <a href={cvPath} aria-current={page === 'cv' ? 'page' : undefined} onClick={close}>
+            CV
+          </a>
         </nav>
         <Button component="a" href="#contact" variant="outline" className={styles.contactButton}
           onClick={close} leftSection={<IconMail size={18} aria-hidden />}>Get in touch</Button>
@@ -66,14 +78,17 @@ const Introduction = () => {
           <h1 id="name">Karl Tassenberg<span>.</span></h1>
           <p className={styles.role}>Lead Full Stack Engineer &amp; Materials Scientist</p>
           <p className={styles.bio}>
-            I lead front-end development for Alchemite, a machine learning platform at <strong>Intellegens</strong>.
-            During my PhD, I built image analysis software with Rolls-Royce to study single-crystal alloys.
+            I lead front-end development for Alchemite at <strong>Intellegens</strong> and build
+            tools for scientific analysis.
           </p>
           <div className={styles.actions}>
-            <Button component="a" href={contact.cv} download size="md" leftSection={<IconDownload size={19} aria-hidden />}>
-              Download CV
+            <Button component="a" href="#projects" size="md"
+              rightSection={<IconArrowDown size={18} aria-hidden />}>
+              View projects
             </Button>
-            <Profiles />
+            <Button component="a" href={cvPath} variant="outline" size="md">
+              View CV
+            </Button>
           </div>
         </div>
         <div className={styles.portrait}>
@@ -84,9 +99,58 @@ const Introduction = () => {
   )
 }
 
-const Tags = ({ project }: { project: Project }) => {
-  return <ul className={styles.tags}>{project.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-}
+const Tags = ({ skills }: { skills: string[] }) => (
+  <ul className={styles.tags}>{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+)
+
+const RepositoryCard = ({ project }: { project: RepositoryProject }) => (
+  <article className={styles.repository}>
+    <img className={styles.repositoryImage} src={project.image} alt="" width="1200" height="500" />
+    <div className={styles.repositoryBody}>
+      <p className={styles.caption}>{project.context}</p>
+      <h3>{project.title}</h3>
+      <p>{project.summary}</p>
+      <p>{project.sourceNotes}</p>
+      <Tags skills={project.skills} />
+      <div className={styles.repositoryLinks}>
+        <Button component="a" href={project.repository}
+          leftSection={<IconBrandGithub size={18} aria-hidden />}>
+          View source on GitHub
+        </Button>
+        {project.paper && (
+          <a className={styles.link} href={'https://doi.org/' + publications[project.paper].doi}>
+            Read the paper <IconArrowUpRight size={18} aria-hidden />
+          </a>
+        )}
+      </div>
+    </div>
+  </article>
+)
+
+const PersonalProjects = () => (
+  <section id="projects" className={styles.section} aria-labelledby="projects-title">
+    <h2 id="projects-title">Personal projects</h2>
+    <div className={styles.repositories}>
+      {personalProjects.map(project => <RepositoryCard key={project.repository} project={project} />)}
+    </div>
+  </section>
+)
+
+const CVIntroduction = () => (
+  <section className={styles.cvIntro} aria-labelledby="cv-title">
+    <div className={styles.section}>
+      <h1 id="cv-title">Curriculum vitae</h1>
+      <p className={styles.role}>Karl Tassenberg · Lead Full Stack Engineer</p>
+      <Button component="a" href={contact.cv} download size="md"
+        leftSection={<IconDownload size={19} aria-hidden />}>
+        Download CV
+      </Button>
+      <nav className={styles.cvSections} aria-label="CV sections">
+        {cvSections.map(({ label, href }) => <a className={styles.link} key={href} href={href}>{label}</a>)}
+      </nav>
+    </div>
+  </section>
+)
 
 export const Work = () => {
   const [filter, setFilter] = useState<ProjectFilter>('All')
@@ -113,7 +177,7 @@ export const Work = () => {
                 </button>
               </h3>
               <p>{project.summary}</p>
-              <Tags project={project} />
+              <Tags skills={project.skills} />
             </div>
           </article>
         ))}
@@ -127,7 +191,12 @@ export const Work = () => {
             <p className={styles.caption}>{selected.organisation}</p>
             <p>{selected.summary}</p>
             <p>{selected.detail}</p>
-            <Tags project={selected} />
+            <Tags skills={selected.skills} />
+            {selected.repository && (
+              <a className={styles.link} href={selected.repository}>
+                View source on GitHub <IconArrowUpRight size={18} aria-hidden />
+              </a>
+            )}
             {selected.paper && <a className={styles.link} href={'https://doi.org/' + publications[selected.paper].doi}>
               Read related paper <IconArrowUpRight size={18} aria-hidden />
             </a>}
@@ -208,17 +277,26 @@ const Publications = () => {
   )
 }
 
-const App = () => {
+const App = ({ page = 'home' }: { page?: PortfolioPage }) => {
   return (
     <>
       <a href="#main" className={styles.skip}>Skip to content</a>
-      <Header />
+      <Header page={page} />
       <main id="main">
-        <Introduction />
-        <Work />
-        <Skills />
-        <Career />
-        <Publications />
+        {page === 'home' ? (
+          <>
+            <Introduction />
+            <PersonalProjects />
+          </>
+        ) : (
+          <>
+            <CVIntroduction />
+            <Work />
+            <Skills />
+            <Career />
+            <Publications />
+          </>
+        )}
       </main>
       <footer id="contact" className={styles.footer}>
         <div className={styles.section}>

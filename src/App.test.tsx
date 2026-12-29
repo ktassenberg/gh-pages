@@ -48,7 +48,7 @@ describe('navigation menu', () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.tab()
-    expect(screen.getByRole('link', { name: 'Work' })).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveFocus()
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await user.keyboard('{Escape}')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -58,7 +58,7 @@ describe('navigation menu', () => {
   test('closes after a section is selected', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
-    await user.click(screen.getByRole('link', { name: 'Skills' }))
+    await user.click(screen.getByRole('link', { name: 'Projects' }))
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -118,6 +118,13 @@ describe('selected work', () => {
     expect(dialog.getByRole('link', { name: 'Read related paper' })).toHaveAttribute('href', 'https://doi.org/' + doi)
   })
 
+  test('links to the DenMap repository from the work dialog', async () => {
+    const user = setup(<Work />)
+    await user.click(screen.getByRole('button', { name: 'DenMap' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'DenMap' }))
+    expect(dialog.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
+  })
+
   test('keeps the chosen category when the dialog closes', async () => {
     const user = setup(<Work />)
     await user.click(screen.getByRole('radio', { name: 'Research' }))
@@ -145,18 +152,44 @@ describe('public portfolio', () => {
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#' + screen.getByRole('main').id)
   })
 
-  test('connects each section link to its destination', () => {
+  test('leads to the repository section and the separate CV', () => {
     setup(<App />)
-    const links = within(screen.getByRole('navigation')).getAllByRole('link')
-    for (const link of links) {
-      const target = document.getElementById((link as HTMLAnchorElement).hash.slice(1))
-      expect(target).toBeInTheDocument()
-      expect(target?.querySelector('h2')?.textContent.toLowerCase()).toContain(link.textContent.toLowerCase())
+    const main = within(screen.getByRole('main'))
+    const projectSection = main.getByRole('region', { name: 'Personal projects' })
+    expect(main.getByRole('link', { name: 'View projects' })).toHaveAttribute('href', '#' + projectSection.id)
+    expect(main.getByRole('link', { name: 'View CV' })).toHaveAttribute('href', import.meta.env.BASE_URL + 'cv/')
+    expect(main.queryByRole('heading', { name: 'Technical skills' })).not.toBeInTheDocument()
+    expect(main.queryByRole('heading', { name: 'Selected publications' })).not.toBeInTheDocument()
+  })
+
+  test('shows a direct source link and a publication for DenMap', () => {
+    setup(<App />)
+    const project = within(screen.getByRole('article'))
+    expect(project.getByRole('heading', { name: 'DenMap' })).toBeInTheDocument()
+    expect(project.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
+    expect(project.getByRole('link', { name: 'Read the paper' })).toHaveAttribute('href', 'https://doi.org/10.1016/j.matchar.2020.110763')
+    expect(project.getByText('OpenCV', { exact: true })).toBeInTheDocument()
+  })
+
+  test('links back to the home projects and to each section of the CV', () => {
+    setup(<App page="cv" />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Curriculum vitae')
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+    expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', import.meta.env.BASE_URL + '#projects')
+    expect(nav.getByRole('link', { name: 'CV' })).toHaveAttribute('aria-current', 'page')
+    const cvNav = within(screen.getByRole('navigation', { name: 'CV sections' }))
+    for (const link of cvNav.getAllByRole('link')) {
+      const id = (link as HTMLAnchorElement).hash.slice(1)
+      const section = document.getElementById(id)
+      expect(section).toBeInTheDocument()
+      expect(screen.getByRole('main')).toContainElement(section)
     }
+    expect(screen.getByRole('heading', { name: 'Experience' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Education' })).toBeInTheDocument()
   })
 
   test('offers the public PDF as a download relative to the configured base', () => {
-    setup(<App />)
+    setup(<App page="cv" />)
     const cv = screen.getByRole('link', { name: 'Download CV' })
     expect(cv).toHaveAttribute('href', import.meta.env.BASE_URL + 'Karl_Tassenberg_CV.pdf')
     expect(cv).toHaveAttribute('download')
@@ -170,17 +203,15 @@ describe('public portfolio', () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
-  test('links the same public profiles from the introduction and footer', () => {
-    setup(<App />)
-    for (const region of [screen.getByRole('main'), screen.getByRole('contentinfo')]) {
-      const links = within(region)
-      expect(links.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg')
-      expect(links.getByRole('link', { name: 'ResearchGate' })).toHaveAttribute('href', 'https://www.researchgate.net/profile/Karl-Tassenberg/research')
-    }
+  test.each(['home', 'cv'] as const)('shows public profile links in the %s footer', page => {
+    setup(<App page={page} />)
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg')
+    expect(footer.getByRole('link', { name: 'ResearchGate' })).toHaveAttribute('href', 'https://www.researchgate.net/profile/Karl-Tassenberg/research')
   })
 
   test('pairs every publication title with its DOI link', () => {
-    setup(<App />)
+    setup(<App page="cv" />)
     const section = within(screen.getByRole('region', { name: 'Selected publications' }))
     for (const paper of Object.values(publications)) {
       const title = section.getByRole('heading', { name: paper.title })

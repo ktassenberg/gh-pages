@@ -1,6 +1,6 @@
 # Personal website
 
-Karl Tassenberg’s engineering and research portfolio for [GitHub Pages](https://ktassenberg.github.io/gh-pages/). Built with Vite, React, TypeScript and Mantine. The built site is static and self-contained.
+Karl Tassenberg’s engineering and research portfolio for [GitHub Pages](https://ktassenberg.github.io/gh-pages/). Built with Vite, React, TypeScript and Mantine. The site builds two static pages. The homepage features public repositories and `/gh-pages/cv/` holds the detailed CV.
 
 ## Run locally
 
@@ -33,8 +33,8 @@ Playwright starts a temporary preview on port 4173. Stop any other preview on th
 
 ## Update the portfolio
 
-- Edit `src/portfolio.ts` for projects, publications, skills, experience, education and contact links. Each project can reference a publication by its key. Project illustrations are decorative and do not represent measurement data.
-- Edit the introduction and section layout in `src/App.tsx`. Update the title and sharing metadata in `index.html` if the role or domain changes.
+- Edit `src/portfolio.ts` for the homepage repository list (`personalProjects`), CV projects, publications, skills, experience, education and contact links. Each project can reference a publication by its key. Project illustrations are decorative and do not represent measurement data.
+- Edit the introduction and section layout in `src/App.tsx`. Update the title and sharing metadata in the homepage and CV HTML files if the role or domain changes.
 - Run `pnpm portrait /path/to/photo.png` to regenerate the optimised portrait and social preview with Sharp. Include the resulting images in the repo.
 - To refresh the download, work from a temporary copy of the general CV sources. In the copy, keep only the email link in `shared/personal_details.tex`’s `\contactline` definition and preserve `\researchlink`. Compile the general PDF twice with pdflatex. Check the text with `pdftotext` and the link annotations with `pdfinfo -url` before replacing `public/Karl_Tassenberg_CV.pdf`. Both the number and its telephone link must be absent. Keep the private sources outside this repository.
 

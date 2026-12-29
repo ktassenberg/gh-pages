@@ -19,10 +19,12 @@ const theme = createTheme({
   respectReducedMotion: true,
 })
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+
+createRoot(root).render(
   <StrictMode>
     <MantineProvider theme={theme}>
-      <App />
+      <App page={root.dataset.page === 'cv' ? 'cv' : 'home'} />
     </MantineProvider>
   </StrictMode>,
 )

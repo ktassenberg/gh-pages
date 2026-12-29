@@ -39,9 +39,36 @@ export const publications = {
   },
 }
 
+const denMapRepository = 'https://github.com/ktassenberg/DenMap'
+
+export type RepositoryProject = {
+  title: string
+  context: string
+  image: string
+  summary: string
+  sourceNotes: string
+  skills: string[]
+  repository: string
+  paper?: keyof typeof publications
+}
+
+export const personalProjects: RepositoryProject[] = [
+  {
+    title: 'DenMap',
+    context: 'Materials research with Rolls-Royce',
+    image: denmap,
+    summary: 'I built a desktop tool to locate dendrite cores, the centres of branching structures that form as single-crystal alloys solidify.',
+    sourceNotes: 'The repository contains the Python image-processing pipeline, including OpenCV template matching, and the desktop interface researchers use to inspect detections and analyse the results.',
+    skills: ['Python', 'OpenCV', 'Image analysis', 'Desktop GUI'],
+    repository: denMapRepository,
+    paper: 'denmap',
+  },
+]
+
 export type Project = {
   title: string
   category: 'Engineering' | 'Research'
+  repository?: string
   organisation: string
   image: string
   summary: string
@@ -69,6 +96,7 @@ export const projects: Project[] = [
   {
     title: 'DenMap',
     category: 'Research',
+    repository: denMapRepository,
     organisation: 'Rolls-Royce',
     image: denmap,
     summary: 'I built an image analysis tool that automatically locates dendrite cores in single-crystal alloys.',
