@@ -137,15 +137,16 @@ const Profiles = () => {
 
 const App = () => {
   const { pathname, hash } = useLocation()
-  const previousPathname = useRef(pathname)
+  const previousLocation = useRef({ pathname, hash })
   const main = useRef<HTMLElement>(null)
   const title = useMatches().at(-1)?.handle
 
   useEffect(() => {
     if (typeof title === "string") document.title = title
 
-    if (previousPathname.current !== pathname) {
-      previousPathname.current = pathname
+    const previous = previousLocation.current
+    if (previous.pathname !== pathname || previous.hash !== hash) {
+      previousLocation.current = { pathname, hash }
       const target = document.getElementById(hash.slice(1)) ?? main.current
       target?.focus({ preventScroll: true })
     }

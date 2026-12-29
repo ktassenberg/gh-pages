@@ -64,6 +64,18 @@ test("desktop navigation and keyboard focus through the project dialog", async (
   await expect(project).toBeFocused()
 })
 
+test("keyboard navigation moves focus to projects on the homepage", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("link", { name: "View projects" }).press("Enter")
+
+  await expect(page).toHaveURL("/#projects")
+  const projects = page.getByRole("region", { name: "Personal projects" })
+  await expect(projects).toBeFocused()
+
+  await page.keyboard.press("Tab")
+  await expect(projects.getByRole("link", { name: "Read case study" })).toBeFocused()
+})
+
 test("mobile layout, collapsible navigation and anchor scrolling", async ({ page }, testInfo) => {
   await page.goto("./")
   await checkLayout(page, testInfo, [320, 360, 390], "home-mobile.png")
