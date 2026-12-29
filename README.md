@@ -17,13 +17,13 @@ Open the address printed by Vite, normally <http://localhost:5173/gh-pages/>.
 
 Use Vitest during development. Use Playwright before publishing or when changing layout, navigation or browser behaviour.
 
-| Command | What it runs |
-| --- | --- |
-| `pnpm test` | Run the Vitest suite once, without building the site or launching a browser |
-| `pnpm test:watch` | Rerun affected tests as files change |
-| `pnpm lint` | Check the code with Oxlint |
-| `pnpm test:e2e` | Type-check, build, then run Playwright against the production preview |
-| `pnpm build` followed by `pnpm preview` | Inspect a production build locally |
+| Command                                 | What it runs                                                                |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm test`                             | Run the Vitest suite once, without building the site or launching a browser |
+| `pnpm test:watch`                       | Rerun affected tests as files change                                        |
+| `pnpm lint`                             | Check the code with Oxlint                                                  |
+| `pnpm test:e2e`                         | Type-check, build, then run Playwright against the production preview       |
+| `pnpm build` followed by `pnpm preview` | Inspect a production build locally                                          |
 
 Keep fast tests next to the source in `src/**/*.test.ts` and `src/**/*.test.tsx`. Project filtering and content checks run in Node. React Testing Library exercises menu state, filters, project details and public links in jsdom. Use `pnpm test -t "navigation menu"` to focus on one group.
 

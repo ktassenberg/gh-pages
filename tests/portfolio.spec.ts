@@ -1,11 +1,18 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { test, expect, type Page, type TestInfo } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
 
-const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[], screenshot: string) => {
+const checkLayout = async (
+  page: Page,
+  testInfo: TestInfo,
+  widths: number[],
+  screenshot: string,
+) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('response', response => { if (!response.ok()) errors.push(response.url()) })
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  page.on("pageerror", error => errors.push(error.message))
+  page.on("response", response => {
+    if (!response.ok()) errors.push(response.url())
+  })
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 
   // Resize the same page for cheap overflow checks. Scan one representative layout per device.
@@ -13,71 +20,115 @@ const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[], scr
     await page.setViewportSize({ width, height: 960 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
-  await page.getByRole('article').last().scrollIntoViewIfNeeded()
+  await page.getByRole("article").last().scrollIntoViewIfNeeded()
   await page.evaluate(async () => {
     await Promise.all([...document.images].map(image => image.decode()))
     window.scrollTo(0, 0)
   })
   await page.screenshot({ path: testInfo.outputPath(screenshot), fullPage: true })
   expect(errors).toEqual([])
-  const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
   expect(scan.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
 }
 
-test('desktop navigation and keyboard focus through the project dialog', async ({ page }, testInfo) => {
-  await page.goto('./')
-  await checkLayout(page, testInfo, [1024, 1440], 'home.png')
-  await expect(page.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
-  await page.getByRole('link', { name: 'View CV' }).click()
+test("desktop navigation and keyboard focus through the project dialog", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./")
+  await checkLayout(page, testInfo, [1024, 1440], "home.png")
+  await expect(page.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/ktassenberg/DenMap",
+  )
+  await page.getByRole("link", { name: "View CV" }).click()
   await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
-  await checkLayout(page, testInfo, [768, 1440], 'cv.png')
-  await page.getByRole('radio', { name: 'All' }).focus()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Tab')
-  const project = page.getByRole('button', { name: 'DenMap' })
+  await checkLayout(page, testInfo, [768, 1440], "cv.png")
+  await page.getByRole("radio", { name: "All" }).focus()
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Tab")
+  const project = page.getByRole("button", { name: "DenMap" })
   await expect(project).toBeFocused()
-  await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog')
+  await page.keyboard.press("Enter")
+  const dialog = page.getByRole("dialog")
   await expect(dialog).toBeVisible()
-  const scan = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa']).analyze()
+  const scan = await new AxeBuilder({ page })
+    .include('[role="dialog"]')
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze()
   expect(scan.violations.map(v => v.id)).toEqual([])
-  await page.keyboard.press('Escape')
+  await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
   await expect(project).toBeFocused()
 })
 
-test('mobile layout, collapsible navigation and anchor scrolling', async ({ page }, testInfo) => {
-  await page.goto('./')
-  await checkLayout(page, testInfo, [320, 360, 390], 'home-mobile.png')
-  await page.getByRole('button', { name: 'Navigation menu' }).click()
-  await page.getByRole('link', { name: 'CV', exact: true }).click()
+test("mobile layout, collapsible navigation and anchor scrolling", async ({ page }, testInfo) => {
+  await page.goto("./")
+  await checkLayout(page, testInfo, [320, 360, 390], "home-mobile.png")
+  await page.getByRole("button", { name: "Navigation menu" }).click()
+  await page.getByRole("link", { name: "CV", exact: true }).click()
   await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
-  await checkLayout(page, testInfo, [320, 390], 'cv-mobile.png')
-  const menu = page.getByRole('button', { name: 'Navigation menu' })
-  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await checkLayout(page, testInfo, [320, 390], "cv-mobile.png")
+  const menu = page.getByRole("button", { name: "Navigation menu" })
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
   await menu.click()
-  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await page.getByRole("link", { name: "Projects", exact: true }).click()
   await expect(page).toHaveURL(/\/gh-pages\/#projects$/)
-  await expect(page.getByRole('heading', { name: 'Personal projects' })).toBeInViewport()
-  await page.getByRole('link', { name: 'Get in touch' }).click()
+  await expect(page.getByRole("heading", { name: "Personal projects" })).toBeInViewport()
+  await page.getByRole("link", { name: "Get in touch" }).click()
   await expect(page.locator('a[href^="mailto:"]')).toBeInViewport()
-  await page.getByRole('link', { name: 'Back to top' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  await page.getByRole("link", { name: "Back to top" }).click()
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
 })
 
-test('the CV page opens directly and serves the public PDF', async ({ page }) => {
-  const cv = await page.goto('./cv/')
+test("the CV page opens directly and serves the public PDF", async ({ page }) => {
+  const cv = await page.goto("./cv/")
   expect(cv?.ok()).toBe(true)
   await expect(page).toHaveTitle(/Curriculum vitae/)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Curriculum vitae' })).toBeVisible()
-  const pending = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Download CV' }).click()
+  await expect(page.getByRole("heading", { name: "Curriculum vitae" })).toBeVisible()
+  const pending = page.waitForEvent("download")
+  await page.getByRole("link", { name: "Download CV" }).click()
   const download = await pending
-  expect(new URL(download.url()).pathname).toBe('/gh-pages/Karl_Tassenberg_CV.pdf')
-  expect(download.suggestedFilename()).toBe('Karl_Tassenberg_CV.pdf')
+  expect(new URL(download.url()).pathname).toBe("/gh-pages/Karl_Tassenberg_CV.pdf")
+  expect(download.suggestedFilename()).toBe("Karl_Tassenberg_CV.pdf")
   expect(await download.failure()).toBeNull()
   const response = await page.request.get(download.url())
-  expect(response.headers()['content-type']).toContain('application/pdf')
+  expect(response.headers()["content-type"]).toContain("application/pdf")
+})
+
+test("dark mode follows the system and saves manual changes across pages", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("./")
+  const root = page.locator("html")
+  const toggle = page.getByRole("button", { name: "Dark mode" })
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", "dark")
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+
+  await page.emulateMedia({ colorScheme: "light" })
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", "light")
+  await toggle.focus()
+  await toggle.press("Space")
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  const checkContrast = async () => {
+    const scan = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()
+    expect(scan.violations.map(violation => violation.nodes.map(node => node.target))).toEqual([])
+  }
+  await checkContrast()
+
+  await page.getByRole("link", { name: "View CV" }).click()
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", "dark")
+  await page.reload()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await checkContrast()
+  await page.getByRole("button", { name: "DenMap" }).click()
+  await expect(page.getByRole("dialog", { name: "DenMap" })).toBeVisible()
+  await checkContrast()
+  await page.keyboard.press("Escape")
+
+  await toggle.click()
+  await page.getByRole("link", { name: "KT. Karl Tassenberg home" }).click()
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", "light")
 })

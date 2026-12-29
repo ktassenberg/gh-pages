@@ -1,19 +1,22 @@
 // @vitest-environment jsdom
-import type { ReactElement } from 'react'
-import { MantineProvider } from '@mantine/core'
-import { cleanup, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import '@testing-library/jest-dom/vitest'
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import App, { Header, Work } from './App'
-import { projects, publications } from './portfolio'
+import type { ReactElement } from "react"
+import { MantineProvider } from "@mantine/core"
+import { cleanup, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import "@testing-library/jest-dom/vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
+import App, { Header, Work } from "./App"
+import { projects, publications } from "./portfolio"
 
 // jsdom has no layout engine. The browser suite checks real responsive behaviour.
-vi.stubGlobal('ResizeObserver', class {
-  observe = () => {}
-  unobserve = () => {}
-  disconnect = () => {}
-})
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe = () => {}
+    unobserve = () => {}
+    disconnect = () => {}
+  },
+)
 
 afterEach(cleanup)
 
@@ -23,199 +26,234 @@ const setup = (component: ReactElement) => {
   return user
 }
 
-describe('navigation menu', () => {
+describe("navigation menu", () => {
   const menu = () => {
     const user = setup(<Header />)
-    const toggle = screen.getByRole('button', { name: 'Navigation menu' })
+    const toggle = screen.getByRole("button", { name: "Navigation menu" })
     return { user, toggle }
   }
 
-  test('starts collapsed and identifies the navigation it controls', () => {
+  test("starts collapsed and identifies the navigation it controls", () => {
     const { toggle } = menu()
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls', screen.getByRole('navigation').id)
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    expect(toggle).toHaveAttribute("aria-controls", screen.getByRole("navigation").id)
   })
 
-  test('can be opened and closed with the same button', async () => {
+  test("can be opened and closed with the same button", async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
     await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
   })
 
-  test('stays open while tabbing into the links and returns focus on Escape', async () => {
+  test("stays open while tabbing into the links and returns focus on Escape", async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.tab()
-    expect(screen.getByRole('link', { name: 'Projects' })).toHaveFocus()
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    await user.keyboard('{Escape}')
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveFocus()
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    await user.keyboard("{Escape}")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
     expect(toggle).toHaveFocus()
   })
 
-  test('closes after a section is selected', async () => {
+  test("closes after a section is selected", async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
-    await user.click(screen.getByRole('link', { name: 'Projects' }))
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(screen.getByRole("link", { name: "Projects" }))
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
   })
 
-  test('closes when keyboard focus leaves the header', async () => {
+  test("closes when keyboard focus leaves the header", async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.tab({ shift: true })
     await user.tab({ shift: true })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
   })
 
-  test('dismisses on an outside click', async () => {
+  test("dismisses on an outside click", async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.click(document.body)
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
   })
 })
 
-describe('selected work', () => {
-  test('shows every project by default with no dialog open', () => {
+describe("selected work", () => {
+  test("shows every project by default with no dialog open", () => {
     setup(<Work />)
-    expect(screen.getByRole('radio', { name: 'All' })).toBeChecked()
-    expect(screen.getAllByRole('article')).toHaveLength(projects.length)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked()
+    expect(screen.getAllByRole("article")).toHaveLength(projects.length)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  test('updates the cards when changing filters and restores the original list', async () => {
+  test("updates the cards when changing filters and restores the original list", async () => {
     const user = setup(<Work />)
-    const titles = () => screen.getAllByRole('article').map(card => within(card).getByRole('button').textContent)
+    const titles = () =>
+      screen.getAllByRole("article").map(card => within(card).getByRole("button").textContent)
     const all = titles()
-    await user.click(screen.getByRole('radio', { name: 'Research' }))
-    expect(titles()).toEqual(['DenMap', '3D Bragg-dip mapping', 'GAKTPore'])
-    await user.click(screen.getByRole('radio', { name: 'Engineering' }))
-    expect(titles()).toEqual(['Alchemite', 'Ichnite', 'Frontier/World Models'])
-    await user.click(screen.getByRole('radio', { name: 'All' }))
+    await user.click(screen.getByRole("radio", { name: "Research" }))
+    expect(titles()).toEqual(["DenMap", "3D Bragg-dip mapping", "GAKTPore"])
+    await user.click(screen.getByRole("radio", { name: "Engineering" }))
+    expect(titles()).toEqual(["Alchemite", "Ichnite", "Frontier/World Models"])
+    await user.click(screen.getByRole("radio", { name: "All" }))
     expect(titles()).toEqual(all)
   })
 
-  test('shows the selected organisation, skills and extended description', async () => {
+  test("shows the selected organisation, skills and extended description", async () => {
     const user = setup(<Work />)
-    await user.click(screen.getByRole('button', { name: 'Alchemite' }))
-    const dialog = within(screen.getByRole('dialog', { name: 'Alchemite' }))
-    expect(dialog.getByText('Intellegens')).toBeInTheDocument()
-    expect(dialog.getAllByRole('listitem').map(item => item.textContent)).toEqual(['React', 'TypeScript', 'Python'])
+    await user.click(screen.getByRole("button", { name: "Alchemite" }))
+    const dialog = within(screen.getByRole("dialog", { name: "Alchemite" }))
+    expect(dialog.getByText("Intellegens")).toBeInTheDocument()
+    expect(dialog.getAllByRole("listitem").map(item => item.textContent)).toEqual([
+      "React",
+      "TypeScript",
+      "Python",
+    ])
     expect(dialog.getByText(/coordinate front-end projects/)).toBeInTheDocument()
   })
 
   test.each([
-    ['DenMap', '10.1016/j.matchar.2020.110763'],
-    ['3D Bragg-dip mapping', '10.1038/s41598-020-77572-3'],
-    ['GAKTPore', '10.3390/ma14051269'],
-  ])('links %s to the corresponding paper', async (name, doi) => {
+    ["DenMap", "10.1016/j.matchar.2020.110763"],
+    ["3D Bragg-dip mapping", "10.1038/s41598-020-77572-3"],
+    ["GAKTPore", "10.3390/ma14051269"],
+  ])("links %s to the corresponding paper", async (name, doi) => {
     const user = setup(<Work />)
-    await user.click(screen.getByRole('button', { name }))
-    const dialog = within(screen.getByRole('dialog', { name }))
-    expect(dialog.getByRole('link', { name: 'Read related paper' })).toHaveAttribute('href', 'https://doi.org/' + doi)
+    await user.click(screen.getByRole("button", { name }))
+    const dialog = within(screen.getByRole("dialog", { name }))
+    expect(dialog.getByRole("link", { name: "Read related paper" })).toHaveAttribute(
+      "href",
+      "https://doi.org/" + doi,
+    )
   })
 
-  test('links to the DenMap repository from the work dialog', async () => {
+  test("links to the DenMap repository from the work dialog", async () => {
     const user = setup(<Work />)
-    await user.click(screen.getByRole('button', { name: 'DenMap' }))
-    const dialog = within(screen.getByRole('dialog', { name: 'DenMap' }))
-    expect(dialog.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    const dialog = within(screen.getByRole("dialog", { name: "DenMap" }))
+    expect(dialog.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/ktassenberg/DenMap",
+    )
   })
 
-  test('keeps the chosen category when the dialog closes', async () => {
+  test("keeps the chosen category when the dialog closes", async () => {
     const user = setup(<Work />)
-    await user.click(screen.getByRole('radio', { name: 'Research' }))
-    await user.click(screen.getByRole('button', { name: 'DenMap' }))
-    await user.click(screen.getByRole('button', { name: 'Close project' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Research' })).toBeChecked()
-    expect(screen.queryByRole('button', { name: 'Alchemite' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("radio", { name: "Research" }))
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Research" })).toBeChecked()
+    expect(screen.queryByRole("button", { name: "Alchemite" })).not.toBeInTheDocument()
   })
 
-  test('does not carry a related paper over to a project without one', async () => {
+  test("does not carry a related paper over to a project without one", async () => {
     const user = setup(<Work />)
-    await user.click(screen.getByRole('button', { name: 'DenMap' }))
-    await user.click(screen.getByRole('button', { name: 'Close project' }))
-    await user.click(screen.getByRole('button', { name: 'Ichnite' }))
-    const dialog = within(screen.getByRole('dialog', { name: 'Ichnite' }))
-    expect(dialog.queryByRole('link')).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    await user.click(screen.getByRole("button", { name: "Ichnite" }))
+    const dialog = within(screen.getByRole("dialog", { name: "Ichnite" }))
+    expect(dialog.queryByRole("link")).not.toBeInTheDocument()
   })
 })
 
-describe('public portfolio', () => {
-  test('provides a single main heading and a skip link to the main landmark', () => {
+describe("public portfolio", () => {
+  test("provides a single main heading and a skip link to the main landmark", () => {
     setup(<App />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Karl Tassenberg')
-    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#' + screen.getByRole('main').id)
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Karl Tassenberg")
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
+      "href",
+      "#" + screen.getByRole("main").id,
+    )
   })
 
-  test('leads to the repository section and the separate CV', () => {
+  test("leads to the repository section and the separate CV", () => {
     setup(<App />)
-    const main = within(screen.getByRole('main'))
-    const projectSection = main.getByRole('region', { name: 'Personal projects' })
-    expect(main.getByRole('link', { name: 'View projects' })).toHaveAttribute('href', '#' + projectSection.id)
-    expect(main.getByRole('link', { name: 'View CV' })).toHaveAttribute('href', import.meta.env.BASE_URL + 'cv/')
-    expect(main.queryByRole('heading', { name: 'Technical skills' })).not.toBeInTheDocument()
-    expect(main.queryByRole('heading', { name: 'Selected publications' })).not.toBeInTheDocument()
+    const main = within(screen.getByRole("main"))
+    const projectSection = main.getByRole("region", { name: "Personal projects" })
+    expect(main.getByRole("link", { name: "View projects" })).toHaveAttribute(
+      "href",
+      "#" + projectSection.id,
+    )
+    expect(main.getByRole("link", { name: "View CV" })).toHaveAttribute(
+      "href",
+      import.meta.env.BASE_URL + "cv/",
+    )
+    expect(main.queryByRole("heading", { name: "Technical skills" })).not.toBeInTheDocument()
+    expect(main.queryByRole("heading", { name: "Selected publications" })).not.toBeInTheDocument()
   })
 
-  test('shows a direct source link and a publication for DenMap', () => {
+  test("shows a direct source link and a publication for DenMap", () => {
     setup(<App />)
-    const project = within(screen.getByRole('article'))
-    expect(project.getByRole('heading', { name: 'DenMap' })).toBeInTheDocument()
-    expect(project.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg/DenMap')
-    expect(project.getByRole('link', { name: 'Read the paper' })).toHaveAttribute('href', 'https://doi.org/10.1016/j.matchar.2020.110763')
-    expect(project.getByText('OpenCV', { exact: true })).toBeInTheDocument()
+    const project = within(screen.getByRole("article"))
+    expect(project.getByRole("heading", { name: "DenMap" })).toBeInTheDocument()
+    expect(project.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/ktassenberg/DenMap",
+    )
+    expect(project.getByRole("link", { name: "Read the paper" })).toHaveAttribute(
+      "href",
+      "https://doi.org/10.1016/j.matchar.2020.110763",
+    )
+    expect(project.getByText("OpenCV", { exact: true })).toBeInTheDocument()
   })
 
-  test('links back to the home projects and to each section of the CV', () => {
+  test("links back to the home projects and to each section of the CV", () => {
     setup(<App page="cv" />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Curriculum vitae')
-    const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-    expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', import.meta.env.BASE_URL + '#projects')
-    expect(nav.getByRole('link', { name: 'CV' })).toHaveAttribute('aria-current', 'page')
-    const cvNav = within(screen.getByRole('navigation', { name: 'CV sections' }))
-    for (const link of cvNav.getAllByRole('link')) {
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Curriculum vitae")
+    const nav = within(screen.getByRole("navigation", { name: "Main" }))
+    expect(nav.getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "href",
+      import.meta.env.BASE_URL + "#projects",
+    )
+    expect(nav.getByRole("link", { name: "CV" })).toHaveAttribute("aria-current", "page")
+    const cvNav = within(screen.getByRole("navigation", { name: "CV sections" }))
+    for (const link of cvNav.getAllByRole("link")) {
       const id = (link as HTMLAnchorElement).hash.slice(1)
       const section = document.getElementById(id)
       expect(section).toBeInTheDocument()
-      expect(screen.getByRole('main')).toContainElement(section)
+      expect(screen.getByRole("main")).toContainElement(section)
     }
-    expect(screen.getByRole('heading', { name: 'Experience' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Education' })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Experience" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Education" })).toBeInTheDocument()
   })
 
-  test('offers the public PDF as a download relative to the configured base', () => {
+  test("offers the public PDF as a download relative to the configured base", () => {
     setup(<App page="cv" />)
-    const cv = screen.getByRole('link', { name: 'Download CV' })
-    expect(cv).toHaveAttribute('href', import.meta.env.BASE_URL + 'Karl_Tassenberg_CV.pdf')
-    expect(cv).toHaveAttribute('download')
+    const cv = screen.getByRole("link", { name: "Download CV" })
+    expect(cv).toHaveAttribute("href", import.meta.env.BASE_URL + "Karl_Tassenberg_CV.pdf")
+    expect(cv).toHaveAttribute("download")
   })
 
-  test('offers email contact without publishing a phone link', () => {
+  test("offers email contact without publishing a phone link", () => {
     setup(<App />)
-    const footer = within(screen.getByRole('contentinfo'))
-    const email = footer.getByRole('link', { name: 'ktassenberg@hotmail.com' })
-    expect(email).toHaveAttribute('href', 'mailto:ktassenberg@hotmail.com')
+    const footer = within(screen.getByRole("contentinfo"))
+    const email = footer.getByRole("link", { name: "ktassenberg@hotmail.com" })
+    expect(email).toHaveAttribute("href", "mailto:ktassenberg@hotmail.com")
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
-  test.each(['home', 'cv'] as const)('shows public profile links in the %s footer', page => {
+  test.each(["home", "cv"] as const)("shows public profile links in the %s footer", page => {
     setup(<App page={page} />)
-    const footer = within(screen.getByRole('contentinfo'))
-    expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/ktassenberg')
-    expect(footer.getByRole('link', { name: 'ResearchGate' })).toHaveAttribute('href', 'https://www.researchgate.net/profile/Karl-Tassenberg/research')
+    const footer = within(screen.getByRole("contentinfo"))
+    expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/ktassenberg",
+    )
+    expect(footer.getByRole("link", { name: "ResearchGate" })).toHaveAttribute(
+      "href",
+      "https://www.researchgate.net/profile/Karl-Tassenberg/research",
+    )
   })
 
-  test('pairs every publication title with its DOI link', () => {
+  test("pairs every publication title with its DOI link", () => {
     setup(<App page="cv" />)
-    const section = within(screen.getByRole('region', { name: 'Selected publications' }))
+    const section = within(screen.getByRole("region", { name: "Selected publications" }))
     for (const paper of Object.values(publications)) {
-      const title = section.getByRole('heading', { name: paper.title })
-      expect(title.closest('a')).toHaveAttribute('href', 'https://doi.org/' + paper.doi)
+      const title = section.getByRole("heading", { name: paper.title })
+      expect(title.closest("a")).toHaveAttribute("href", "https://doi.org/" + paper.doi)
     }
   })
 })

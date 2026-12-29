@@ -1,35 +1,143 @@
+@layer theme, links, mantine, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "@mantine/core/styles.layer.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *));
+@custom-variant tablet (@media (max-width: 64em));
+@custom-variant compact (@media (max-width: 52em));
+@custom-variant narrow (@media (max-width: 48em));
+@custom-variant phone (@media (max-width: 34em));
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-accent: var(--teal);
+  --color-rule: var(--rule);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-muted-surface: var(--muted-surface);
+  --color-header-surface: var(--header-surface);
+  --color-hero-surface: var(--hero-surface);
+  --color-footer-surface: var(--footer-surface);
+  --color-footer-ink: var(--footer-ink);
+  --color-footer-accent: var(--footer-accent);
+  --font-serif: var(--serif);
+}
+
 :root {
   --ink: #17334b;
   --body: #42596b;
   --teal: #006b79;
   --rule: #dce5e7;
   --paper: #f5f9f9;
-  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --surface: #fff;
+  --muted-surface: #eff4f5;
+  --header-surface: #fffffffa;
+  --hero-surface: #f8fbfb;
+  --hero-glow: #e8f5f3;
+  --footer-surface: #17334b;
+  --footer-ink: #fff;
+  --footer-accent: #a8e6df;
+  --focus: #19868b;
+  --shadow: #17334b14;
+  --serif: "Source Serif 4 Variable", Georgia, serif;
   --content: min(86%, 1140px);
   --bar: 82px;
-  scroll-padding-top: var(--bar);
-  scroll-behavior: smooth;
 }
 
-body {
-  color: var(--body);
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
+:root[data-mantine-color-scheme="dark"] {
+  --ink: #edf5fb;
+  --body: #becedb;
+  --teal: #87d9d0;
+  --rule: #344b59;
+  --paper: #172630;
+  --surface: #101c26;
+  --muted-surface: #223642;
+  --header-surface: #101c26fa;
+  --hero-surface: #13232e;
+  --hero-glow: #1a3a43;
+  --footer-surface: #0b151e;
+  --focus: #87d9d0;
+  --shadow: #0005;
 }
 
-h1, h2, h3, p, ul { margin: 0; }
-h1, h2, h3 { color: var(--ink); line-height: 1.16; text-wrap: balance; }
-h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.045em; }
-h1 { font-size: clamp(3rem, 6.08vw, 5.1rem); }
-h2 { font-size: clamp(2.1rem, 3.5vw, 2.85rem); margin-bottom: 2.2rem; }
-h3 { font-size: 1.16rem; letter-spacing: -.02em; font-weight: 630; }
-a { text-decoration: none; color: inherit; transition: color .18s; }
-a:hover { color: var(--teal); }
-:focus-visible { outline: 3px solid #19868b; outline-offset: 5px; }
 @media (max-width: 48em) {
-  :root { --content: min(90%, 580px); --bar: 68px; }
+  :root {
+    --content: min(90%, 580px);
+    --bar: 68px;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+
+@layer links {
+  a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.18s;
+  }
+  a:hover {
+    color: var(--teal);
+  }
+}
+
+@layer base {
+  :root {
+    scroll-padding-top: var(--bar);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  ul {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+  }
+  h1 {
+    font-size: clamp(3rem, 6.08vw, 5.1rem);
+  }
+  h2 {
+    font-size: clamp(2.1rem, 3.5vw, 2.85rem);
+    margin-bottom: 2.2rem;
+  }
+  h3 {
+    font-size: 1.16rem;
+    letter-spacing: -0.02em;
+    font-weight: 630;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
 }
