@@ -3,7 +3,7 @@ import sharp from "sharp"
 const source = process.argv[2]
 if (!source) throw new Error("Pass the path of the source portrait to pnpm portrait")
 
-const portrait = "src/assets/karl.webp"
+const portrait = "src/pages/home/karl.webp"
 await sharp(source).rotate().resize(800, 800).webp({ quality: 90 }).toFile(portrait)
 
 const mask = Buffer.from(`<svg width="340" height="340">

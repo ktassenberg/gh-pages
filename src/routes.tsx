@@ -1,6 +1,8 @@
 import type { RouteObject } from "react-router"
-import App, { CVPage, HomePage } from "./App"
-import DenMapCaseStudy from "./DenMapCaseStudy"
+import App from "./App"
+import { CVPage } from "./pages/cv/CVPage"
+import DenMapCaseStudy from "./pages/denmap/DenMapCaseStudy"
+import { HomePage } from "./pages/home/HomePage"
 
 export const routes: RouteObject[] = [
   {

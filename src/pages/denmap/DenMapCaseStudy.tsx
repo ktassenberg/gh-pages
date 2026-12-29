@@ -1,68 +1,71 @@
 import { Button } from "@mantine/core"
 import { Link } from "react-router"
 import { IconArrowDown, IconBrandGithub } from "@tabler/icons-react"
-import comparison from "./assets/denmap-comparison.jpg"
-import coreMap from "./assets/denmap-core-map.png"
-import { denMapRepository, publications } from "./portfolio"
-import styles from "./DenMapCaseStudy.module.css"
+import comparison from "./denmap-comparison.jpg"
+import coreMap from "./denmap-core-map.png"
+import {
+  CaseStudy,
+  CaseStudyBody,
+  CaseStudyFigure,
+  CaseStudyHero,
+  CaseStudyMetrics,
+} from "../../components/CaseStudy"
+import { denMapRepository, publications } from "../../portfolio"
 
 const originalStudy = "https://doi.org/10.3390/jimaging6040019"
 const automationStudy = "https://doi.org/" + publications.denmap.doi
 const interfaceStudy = "https://doi.org/" + publications.interface.doi
 
 const FigureCredit = ({ number }: { number: number }) => (
-  <span className={styles.credit}>
+  <span className="mt-[5px] block text-[.82rem]">
     <a href={originalStudy}>Nenchev et al. (2020), figure {number}</a> ·{" "}
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
   </span>
 )
 
 const DenMapCaseStudy = () => (
-  <article className={styles.study}>
-    <header className={styles.hero}>
-      <div className={styles.intro}>
-        <div>
-          <p className={styles.eyebrow}>Software engineering case study</p>
-          <h1>DenMap</h1>
-          <p className={styles.subtitle}>Mapping how alloys solidify</p>
-          <p>
-            By the time you cut open a metal casting, the boundary between solid and liquid has
-            disappeared. The metal still holds a record of its shape in the spacing of tiny
-            branching structures. I built a Python desktop tool that helped researchers read that
-            pattern from microscope images.
-          </p>
-          <div className={styles.actions}>
-            <Button
-              component="a"
-              href={denMapRepository}
-              leftSection={<IconBrandGithub size={18} aria-hidden />}
-            >
-              View source on GitHub
-            </Button>
-            <Link to="#results">
-              See results <IconArrowDown size={17} aria-hidden />
-            </Link>
-          </div>
-        </div>
-        <figure>
-          <a href={coreMap} aria-label="Open the full sample map at original size">
-            <img
-              src={coreMap}
-              width="821"
-              height="710"
-              alt="Hundreds of detected centres across a circular alloy sample. The few missed centres lie around the rim."
-            />
-          </a>
-          <figcaption>
-            DenMap located 506 cores in this sample. Red crosses mark detections, green circles mark
-            manual selections and blue circles show misses.
-            <FigureCredit number={10} />
-          </figcaption>
-        </figure>
-      </div>
-    </header>
+  <CaseStudy>
+    <CaseStudyHero
+      title="DenMap"
+      eyebrow="Software engineering case study"
+      subtitle="Mapping how alloys solidify"
+      actions={
+        <>
+          <Button
+            component="a"
+            href={denMapRepository}
+            leftSection={<IconBrandGithub size={18} aria-hidden />}
+          >
+            View source on GitHub
+          </Button>
+          <Link to="#results">
+            See results <IconArrowDown size={17} aria-hidden />
+          </Link>
+        </>
+      }
+      figure={
+        <CaseStudyFigure
+          src={coreMap}
+          width={821}
+          height={710}
+          alt="Hundreds of detected centres across a circular alloy sample. The few missed centres lie around the rim."
+          openLabel="Open the full sample map at original size"
+        >
+          DenMap located 506 cores in this sample. Red crosses mark detections, green circles mark
+          manual selections and blue circles show misses.
+          <FigureCredit number={10} />
+        </CaseStudyFigure>
+      }
+    >
+      <p>
+        By the time you cut open a metal casting, the boundary between solid and liquid has
+        disappeared. The metal still holds a record of its shape in the spacing of tiny branching
+        structures. I built a Python desktop tool that helped researchers read that pattern from
+        microscope images.
+      </p>
+    </CaseStudyHero>
 
-    <div className={styles.story}>
+    <CaseStudyBody>
       <section>
         <h2>Hundreds of points to mark by hand</h2>
         <p>
@@ -110,22 +113,18 @@ const DenMapCaseStudy = () => (
           To catch those false matches, DenMap checks the distances between candidates and removes
           points that are unusually close together.
         </p>
-        <figure>
-          <a href={comparison} aria-label="Open the microscopy comparison at original size">
-            <img
-              src={comparison}
-              width="1891"
-              height="799"
-              loading="lazy"
-              alt="A grey microscope image of tilted, cross-shaped dendrites on the left and the same field with their centres marked on the right."
-            />
-          </a>
-          <figcaption>
-            An early test with a rotated sample. Most crosses line up with the manual marks. The
-            purple circle near the middle of the right panel shows a false match.
-            <FigureCredit number={11} />
-          </figcaption>
-        </figure>
+        <CaseStudyFigure
+          src={comparison}
+          width={1891}
+          height={799}
+          loading="lazy"
+          alt="A grey microscope image of tilted, cross-shaped dendrites on the left and the same field with their centres marked on the right."
+          openLabel="Open the microscopy comparison at original size"
+        >
+          An early test with a rotated sample. Most crosses line up with the manual marks. The
+          purple circle near the middle of the right panel shows a false match.
+          <FigureCredit number={11} />
+        </CaseStudyFigure>
         <p>
           The interface makes mistakes easier to investigate. If the filter merges two cores, a
           researcher can inspect the intermediate image, adjust the threshold and rerun the
@@ -141,20 +140,13 @@ const DenMapCaseStudy = () => (
           detections with manual counts on two nickel alloys, CMSX-4 and CMSX-10. We tested images
           from optical microscopes, scanning electron microscopes and computed tomography scans.
         </p>
-        <dl className={styles.results}>
-          <div>
-            <dt>Core detection accuracy</dt>
-            <dd>Over 97%</dd>
-          </div>
-          <div>
-            <dt>Pixels in a stitched image measuring 20,000&nbsp;×&nbsp;20,000</dt>
-            <dd>400 million</dd>
-          </div>
-          <div>
-            <dt>Processing time at that size</dt>
-            <dd>Within 10 min</dd>
-          </div>
-        </dl>
+        <CaseStudyMetrics
+          metrics={[
+            { label: "Core detection accuracy", value: "Over 97%" },
+            { label: "Pixels in a stitched image measuring 20,000 × 20,000", value: "400 million" },
+            { label: "Processing time at that size", value: "Within 10 min" },
+          ]}
+        />
         <p>
           The timing applies to the large stitched images in that study. The manual counting
           estimates came from samples of varying sizes, so the two timings don’t give a
@@ -183,8 +175,8 @@ const DenMapCaseStudy = () => (
           preserved the position of each core.
         </p>
       </section>
-    </div>
-  </article>
+    </CaseStudyBody>
+  </CaseStudy>
 )
 
 export default DenMapCaseStudy
