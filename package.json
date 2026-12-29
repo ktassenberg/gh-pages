@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "pnpm build && playwright test",
-    "portrait": "node scripts/portrait.ts"
+    "portrait": "node scripts/portrait.ts",
+    "format:check": "prettier --check .",
+    "format:write": "prettier --write ."
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -35,6 +37,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
