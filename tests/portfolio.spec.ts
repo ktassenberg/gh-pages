@@ -43,7 +43,7 @@ test("desktop navigation and keyboard focus through the project dialog", async (
     "https://github.com/ktassenberg/DenMap",
   )
   await page.getByRole("link", { name: "View CV" }).click()
-  await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
+  await expect(page).toHaveURL("/cv/")
   await checkLayout(page, testInfo, [768, 1440], "cv.png")
   await page.getByRole("radio", { name: "All" }).focus()
   await page.keyboard.press("ArrowRight")
@@ -69,18 +69,42 @@ test("mobile layout, collapsible navigation and anchor scrolling", async ({ page
   await checkLayout(page, testInfo, [320, 360, 390], "home-mobile.png")
   await page.getByRole("button", { name: "Navigation menu" }).click()
   await page.getByRole("link", { name: "CV", exact: true }).click()
-  await expect(page).toHaveURL(/\/gh-pages\/cv\/$/)
+  await expect(page).toHaveURL("/cv/")
   await checkLayout(page, testInfo, [320, 390], "cv-mobile.png")
   const menu = page.getByRole("button", { name: "Navigation menu" })
   await expect(menu).toHaveAttribute("aria-expanded", "false")
   await menu.click()
   await page.getByRole("link", { name: "Projects", exact: true }).click()
-  await expect(page).toHaveURL(/\/gh-pages\/#projects$/)
+  await expect(page).toHaveURL("/#projects")
   await expect(page.getByRole("heading", { name: "Personal projects" })).toBeInViewport()
   await page.getByRole("link", { name: "Get in touch" }).click()
   await expect(page.locator('a[href^="mailto:"]')).toBeInViewport()
   await page.getByRole("link", { name: "Back to top" }).click()
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
+})
+
+test("the DenMap case study opens from projects and reloads at its own URL", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./")
+  await page.getByRole("link", { name: "Read case study" }).click()
+  await expect(page).toHaveURL("/denmap/")
+  const response = await page.reload()
+  expect(response?.ok()).toBe(true)
+  await expect(page).toHaveTitle(/DenMap case study/)
+  await checkLayout(page, testInfo, [769, 1024, 1440], "denmap.png")
+  await page.getByRole("link", { name: "See results" }).click()
+  await expect(page.getByRole("heading", { name: "How well did it work?" })).toBeInViewport()
+})
+
+test("the mobile DenMap page opens directly and links back to projects", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./denmap/")
+  await checkLayout(page, testInfo, [320, 390], "denmap-mobile.png")
+  await page.getByRole("button", { name: "Navigation menu" }).click()
+  await page.getByRole("link", { name: "Projects", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "Personal projects" })).toBeInViewport()
 })
 
 test("the CV page opens directly and serves the public PDF", async ({ page }) => {
@@ -92,7 +116,7 @@ test("the CV page opens directly and serves the public PDF", async ({ page }) =>
   const pending = page.waitForEvent("download")
   await page.getByRole("link", { name: "Download CV" }).click()
   const download = await pending
-  expect(new URL(download.url()).pathname).toBe("/gh-pages/Karl_Tassenberg_CV.pdf")
+  expect(new URL(download.url()).pathname).toBe("/Karl_Tassenberg_CV.pdf")
   expect(download.suggestedFilename()).toBe("Karl_Tassenberg_CV.pdf")
   expect(await download.failure()).toBeNull()
   const response = await page.request.get(download.url())
@@ -126,7 +150,10 @@ test("dark mode follows the system and saves manual changes across pages", async
   await page.getByRole("button", { name: "DenMap" }).click()
   await expect(page.getByRole("dialog", { name: "DenMap" })).toBeVisible()
   await checkContrast()
-  await page.keyboard.press("Escape")
+  await page.getByRole("link", { name: "Read case study" }).click()
+  await expect(page).toHaveURL("/denmap/")
+  await expect(root).toHaveAttribute("data-mantine-color-scheme", "dark")
+  await checkContrast()
 
   await toggle.click()
   await page.getByRole("link", { name: "KT. Karl Tassenberg home" }).click()

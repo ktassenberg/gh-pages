@@ -43,16 +43,18 @@ export const publications = {
   },
 }
 
-const denMapRepository = "https://github.com/ktassenberg/DenMap"
+export const denMapRepository = "https://github.com/ktassenberg/DenMap"
+const denMapCaseStudy = import.meta.env.BASE_URL + "denmap/"
 
 export type RepositoryProject = {
   title: string
   context: string
   image: string
   summary: string
-  sourceNotes: string
+  outcome: string
   skills: string[]
   repository: string
+  caseStudy?: string
   paper?: keyof typeof publications
 }
 
@@ -63,10 +65,11 @@ export const personalProjects: RepositoryProject[] = [
     image: denmap,
     summary:
       "I built a desktop tool to locate dendrite cores, the centres of branching structures that form as single-crystal alloys solidify.",
-    sourceNotes:
-      "The repository contains the Python image-processing pipeline, including OpenCV template matching, and the desktop interface researchers use to inspect detections and analyse the results.",
+    outcome:
+      "Researchers used the coordinates to reconstruct the shape of the boundary between solid and liquid metal as an alloy cooled.",
     skills: ["Python", "OpenCV", "Image analysis", "Desktop GUI"],
     repository: denMapRepository,
+    caseStudy: denMapCaseStudy,
     paper: "denmap",
   },
 ]
@@ -75,6 +78,7 @@ export type Project = {
   title: string
   category: "Engineering" | "Research"
   repository?: string
+  caseStudy?: string
   organisation: string
   image: string
   summary: string
@@ -105,13 +109,14 @@ export const projects: Project[] = [
     title: "DenMap",
     category: "Research",
     repository: denMapRepository,
-    organisation: "Rolls-Royce",
+    caseStudy: denMapCaseStudy,
+    organisation: "University of Leicester · Rolls-Royce",
     image: denmap,
     summary:
       "I built an image analysis tool that automatically locates dendrite cores in single-crystal alloys.",
     detail:
-      "As an alloy solidifies, it forms branching structures called dendrites. I used machine learning to map their centres across large images. I also built a graphical interface so researchers could examine the solidification patterns without writing code.",
-    skills: ["Machine learning", "Image analysis", "GUI design"],
+      "As an alloy solidifies, it forms branching structures called dendrites. I used OpenCV template matching to map their centres across large images and built a desktop interface so researchers could review the results without writing code.",
+    skills: ["Python", "OpenCV", "GUI design"],
     paper: "denmap",
   },
   {

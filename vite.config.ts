@@ -5,13 +5,14 @@ import { defineConfig } from "vitest/config"
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/gh-pages/",
+  base: "/",
   plugins: [react(), tailwindcss()],
   build: {
     rolldownOptions: {
       input: {
         home: fileURLToPath(new URL("./index.html", import.meta.url)),
         cv: fileURLToPath(new URL("./cv/index.html", import.meta.url)),
+        denmap: fileURLToPath(new URL("./denmap/index.html", import.meta.url)),
       },
     },
   },

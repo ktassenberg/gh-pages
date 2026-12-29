@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { defineConfig } from "@playwright/test"
 
-const baseURL = "http://127.0.0.1:4173/gh-pages/"
+const baseURL = "http://127.0.0.1:4173/"
 
 export default defineConfig({
   testDir: "tests",

@@ -30,11 +30,12 @@ const theme = createTheme({
 })
 
 const root = document.getElementById("root")!
+const { page } = root.dataset
 
 createRoot(root).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="auto">
-      <App page={root.dataset.page === "cv" ? "cv" : "home"} />
+      <App page={page === "cv" || page === "denmap" ? page : "home"} />
     </MantineProvider>
   </StrictMode>,
 )

@@ -129,10 +129,14 @@ describe("selected work", () => {
     )
   })
 
-  test("links to the DenMap repository from the work dialog", async () => {
+  test("links to the DenMap case study and repository from the work dialog", async () => {
     const user = setup(<Work />)
     await user.click(screen.getByRole("button", { name: "DenMap" }))
     const dialog = within(screen.getByRole("dialog", { name: "DenMap" }))
+    expect(dialog.getByRole("link", { name: "Read case study" })).toHaveAttribute(
+      "href",
+      import.meta.env.BASE_URL + "denmap/",
+    )
     expect(dialog.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/ktassenberg/DenMap",
@@ -185,10 +189,14 @@ describe("public portfolio", () => {
     expect(main.queryByRole("heading", { name: "Selected publications" })).not.toBeInTheDocument()
   })
 
-  test("shows a direct source link and a publication for DenMap", () => {
+  test("links to the DenMap case study, source and publication", () => {
     setup(<App />)
     const project = within(screen.getByRole("article"))
     expect(project.getByRole("heading", { name: "DenMap" })).toBeInTheDocument()
+    expect(project.getByRole("link", { name: "Read case study" })).toHaveAttribute(
+      "href",
+      import.meta.env.BASE_URL + "denmap/",
+    )
     expect(project.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/ktassenberg/DenMap",
@@ -198,6 +206,51 @@ describe("public portfolio", () => {
       "https://doi.org/10.1016/j.matchar.2020.110763",
     )
     expect(project.getByText("OpenCV", { exact: true })).toBeInTheDocument()
+  })
+
+  test("connects the DenMap results and research application to the published studies", () => {
+    setup(<App page="denmap" />)
+    const study = within(screen.getByRole("article"))
+    expect(study.getByRole("heading", { level: 1 })).toHaveTextContent("DenMap")
+    expect(study.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/ktassenberg/DenMap",
+    )
+    expect(study.getByRole("link", { name: "2020 study" })).toHaveAttribute(
+      "href",
+      "https://doi.org/10.3390/jimaging6040019",
+    )
+    expect(study.getByRole("link", { name: "2021 automation study" })).toHaveAttribute(
+      "href",
+      "https://doi.org/" + publications.denmap.doi,
+    )
+    expect(study.getAllByRole("definition").map(item => item.textContent)).toEqual([
+      "Over 97%",
+      "400 million",
+      "Within 10 min",
+    ])
+    expect(study.getByRole("link", { name: /study led by Joel Strickland/ })).toHaveAttribute(
+      "href",
+      "https://doi.org/" + publications.interface.doi,
+    )
+  })
+
+  test("includes an accessible explanation and credit for both published figures", () => {
+    setup(<App page="denmap" />)
+    const figures = screen.getAllByRole("figure")
+    expect(figures).toHaveLength(2)
+    for (const figure of figures) {
+      const content = within(figure)
+      expect(content.getByRole("img")).toHaveAccessibleName()
+      expect(content.getByRole("link", { name: /Nenchev et al/ })).toHaveAttribute(
+        "href",
+        "https://doi.org/10.3390/jimaging6040019",
+      )
+      expect(content.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+        "href",
+        "https://creativecommons.org/licenses/by/4.0/",
+      )
+    }
   })
 
   test("links back to the home projects and to each section of the CV", () => {
@@ -235,18 +288,21 @@ describe("public portfolio", () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
-  test.each(["home", "cv"] as const)("shows public profile links in the %s footer", page => {
-    setup(<App page={page} />)
-    const footer = within(screen.getByRole("contentinfo"))
-    expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
-      "href",
-      "https://github.com/ktassenberg",
-    )
-    expect(footer.getByRole("link", { name: "ResearchGate" })).toHaveAttribute(
-      "href",
-      "https://www.researchgate.net/profile/Karl-Tassenberg/research",
-    )
-  })
+  test.each(["home", "cv", "denmap"] as const)(
+    "shows public profile links in the %s footer",
+    page => {
+      setup(<App page={page} />)
+      const footer = within(screen.getByRole("contentinfo"))
+      expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+        "href",
+        "https://github.com/ktassenberg",
+      )
+      expect(footer.getByRole("link", { name: "ResearchGate" })).toHaveAttribute(
+        "href",
+        "https://www.researchgate.net/profile/Karl-Tassenberg/research",
+      )
+    },
+  )
 
   test("pairs every publication title with its DOI link", () => {
     setup(<App page="cv" />)

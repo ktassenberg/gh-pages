@@ -14,6 +14,7 @@ import {
 import { useClickOutside, useDisclosure } from "@mantine/hooks"
 import {
   IconArrowDown,
+  IconArrowRight,
   IconArrowUp,
   IconArrowUpRight,
   IconBrandGithub,
@@ -43,6 +44,7 @@ import {
   type RepositoryProject,
 } from "./portfolio"
 import portrait from "./assets/karl.webp"
+import DenMapCaseStudy from "./DenMapCaseStudy"
 import lattice from "./assets/lattice.svg"
 import styles from "./App.module.css"
 
@@ -55,7 +57,7 @@ const cvSections = [
   { label: "Publications", href: "#publications" },
 ]
 
-type PortfolioPage = "home" | "cv"
+type PortfolioPage = "home" | "cv" | "denmap"
 
 const contentWidth = "mx-auto w-(--content)"
 const sectionSpacing = "py-[clamp(52px,5.4vw,80px)] narrow:py-[42px]"
@@ -272,16 +274,22 @@ const RepositoryCard = ({ project }: { project: RepositoryProject }) => (
         {project.title}
       </h3>
       <p>{project.summary}</p>
-      <p>{project.sourceNotes}</p>
+      <p>{project.outcome}</p>
       <Tags skills={project.skills} />
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <Button
-          component="a"
-          href={project.repository}
-          leftSection={<IconBrandGithub size={18} aria-hidden />}
-        >
+        {project.caseStudy && (
+          <Button
+            component="a"
+            href={project.caseStudy}
+            rightSection={<IconArrowRight size={18} aria-hidden />}
+          >
+            Read case study
+          </Button>
+        )}
+        <a className={twMerge(linkLayout, "text-accent")} href={project.repository}>
+          <IconBrandGithub size={18} aria-hidden />
           View source on GitHub
-        </Button>
+        </a>
         {project.paper && (
           <a
             className={twMerge(linkLayout, "text-accent")}
@@ -403,6 +411,11 @@ export const Work = () => {
             <p>{selected.summary}</p>
             <p>{selected.detail}</p>
             <Tags skills={selected.skills} />
+            {selected.caseStudy && (
+              <a className={styles.link} href={selected.caseStudy}>
+                Read case study <IconArrowRight size={18} aria-hidden />
+              </a>
+            )}
             {selected.repository && (
               <a className={styles.link} href={selected.repository}>
                 View source on GitHub <IconArrowUpRight size={18} aria-hidden />
@@ -511,12 +524,14 @@ const App = ({ page = "home" }: { page?: PortfolioPage }) => {
       </a>
       <Header page={page} />
       <main id="main">
-        {page === "home" ? (
+        {page === "home" && (
           <>
             <Introduction />
             <PersonalProjects />
           </>
-        ) : (
+        )}
+        {page === "denmap" && <DenMapCaseStudy />}
+        {page === "cv" && (
           <>
             <CVIntroduction />
             <Work />
