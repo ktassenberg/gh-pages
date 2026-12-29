@@ -52,7 +52,7 @@ export type Project = {
 
 export type ProjectFilter = 'All' | Project['category']
 
-export function filterProjects(items: readonly Project[], filter: ProjectFilter) {
+export const filterProjects = (items: readonly Project[], filter: ProjectFilter) => {
   return filter === 'All' ? items : items.filter(item => item.category === filter)
 }
 

@@ -1,7 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-async function checkLayout(page: Page, testInfo: TestInfo, widths: number[]) {
+const checkLayout = async (page: Page, testInfo: TestInfo, widths: number[]) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (!response.ok()) errors.push(response.url()) })

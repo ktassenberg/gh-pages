@@ -4,39 +4,39 @@ import { MantineProvider } from '@mantine/core'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom/vitest'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import App, { Header, Work } from './App'
 import { projects, publications } from './portfolio'
 
 // jsdom has no layout engine. The browser suite checks real responsive behaviour.
 vi.stubGlobal('ResizeObserver', class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
+  observe = () => {}
+  unobserve = () => {}
+  disconnect = () => {}
 })
 
 afterEach(cleanup)
 
-function setup(component: ReactElement) {
+const setup = (component: ReactElement) => {
   const user = userEvent.setup()
   render(<MantineProvider env="test">{component}</MantineProvider>)
   return user
 }
 
 describe('navigation menu', () => {
-  function menu() {
+  const menu = () => {
     const user = setup(<Header />)
     const toggle = screen.getByRole('button', { name: 'Navigation menu' })
     return { user, toggle }
   }
 
-  it('starts collapsed and identifies the navigation it controls', () => {
+  test('starts collapsed and identifies the navigation it controls', () => {
     const { toggle } = menu()
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(toggle).toHaveAttribute('aria-controls', screen.getByRole('navigation').id)
   })
 
-  it('can be opened and closed with the same button', async () => {
+  test('can be opened and closed with the same button', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -44,7 +44,7 @@ describe('navigation menu', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('stays open while tabbing into the links and returns focus on Escape', async () => {
+  test('stays open while tabbing into the links and returns focus on Escape', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.tab()
@@ -55,14 +55,14 @@ describe('navigation menu', () => {
     expect(toggle).toHaveFocus()
   })
 
-  it('closes after a section is selected', async () => {
+  test('closes after a section is selected', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.click(screen.getByRole('link', { name: 'Skills' }))
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('closes when keyboard focus leaves the header', async () => {
+  test('closes when keyboard focus leaves the header', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.tab({ shift: true })
@@ -70,7 +70,7 @@ describe('navigation menu', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('dismisses on an outside click', async () => {
+  test('dismisses on an outside click', async () => {
     const { user, toggle } = menu()
     await user.click(toggle)
     await user.click(document.body)
@@ -79,14 +79,14 @@ describe('navigation menu', () => {
 })
 
 describe('selected work', () => {
-  it('shows every project by default with no dialog open', () => {
+  test('shows every project by default with no dialog open', () => {
     setup(<Work />)
     expect(screen.getByRole('radio', { name: 'All' })).toBeChecked()
     expect(screen.getAllByRole('article')).toHaveLength(projects.length)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('updates the cards when changing filters and restores the original list', async () => {
+  test('updates the cards when changing filters and restores the original list', async () => {
     const user = setup(<Work />)
     const titles = () => screen.getAllByRole('article').map(card => within(card).getByRole('button').textContent)
     const all = titles()
@@ -98,7 +98,7 @@ describe('selected work', () => {
     expect(titles()).toEqual(all)
   })
 
-  it('shows the selected organisation, skills and extended description', async () => {
+  test('shows the selected organisation, skills and extended description', async () => {
     const user = setup(<Work />)
     await user.click(screen.getByRole('button', { name: 'Alchemite' }))
     const dialog = within(screen.getByRole('dialog', { name: 'Alchemite' }))
@@ -107,7 +107,7 @@ describe('selected work', () => {
     expect(dialog.getByText(/coordinate front-end projects/)).toBeInTheDocument()
   })
 
-  it.each([
+  test.each([
     ['DenMap', '10.1016/j.matchar.2020.110763'],
     ['3D Bragg-dip mapping', '10.1038/s41598-020-77572-3'],
     ['GAKTPore', '10.3390/ma14051269'],
@@ -118,7 +118,7 @@ describe('selected work', () => {
     expect(dialog.getByRole('link', { name: 'Read related paper' })).toHaveAttribute('href', 'https://doi.org/' + doi)
   })
 
-  it('keeps the chosen category when the dialog closes', async () => {
+  test('keeps the chosen category when the dialog closes', async () => {
     const user = setup(<Work />)
     await user.click(screen.getByRole('radio', { name: 'Research' }))
     await user.click(screen.getByRole('button', { name: 'DenMap' }))
@@ -128,7 +128,7 @@ describe('selected work', () => {
     expect(screen.queryByRole('button', { name: 'Alchemite' })).not.toBeInTheDocument()
   })
 
-  it('does not carry a related paper over to a project without one', async () => {
+  test('does not carry a related paper over to a project without one', async () => {
     const user = setup(<Work />)
     await user.click(screen.getByRole('button', { name: 'DenMap' }))
     await user.click(screen.getByRole('button', { name: 'Close project' }))
@@ -139,13 +139,13 @@ describe('selected work', () => {
 })
 
 describe('public portfolio', () => {
-  it('provides a single main heading and a skip link to the main landmark', () => {
+  test('provides a single main heading and a skip link to the main landmark', () => {
     setup(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Karl Tassenberg')
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#' + screen.getByRole('main').id)
   })
 
-  it('connects each section link to its destination', () => {
+  test('connects each section link to its destination', () => {
     setup(<App />)
     const links = within(screen.getByRole('navigation')).getAllByRole('link')
     for (const link of links) {
@@ -155,14 +155,14 @@ describe('public portfolio', () => {
     }
   })
 
-  it('offers the public PDF as a download relative to the configured base', () => {
+  test('offers the public PDF as a download relative to the configured base', () => {
     setup(<App />)
     const cv = screen.getByRole('link', { name: 'Download CV' })
     expect(cv).toHaveAttribute('href', import.meta.env.BASE_URL + 'Karl_Tassenberg_CV.pdf')
     expect(cv).toHaveAttribute('download')
   })
 
-  it('offers email contact without publishing a phone link', () => {
+  test('offers email contact without publishing a phone link', () => {
     setup(<App />)
     const footer = within(screen.getByRole('contentinfo'))
     const email = footer.getByRole('link', { name: 'ktassenberg@hotmail.com' })
@@ -170,7 +170,7 @@ describe('public portfolio', () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
-  it('links the same public profiles from the introduction and footer', () => {
+  test('links the same public profiles from the introduction and footer', () => {
     setup(<App />)
     for (const region of [screen.getByRole('main'), screen.getByRole('contentinfo')]) {
       const links = within(region)
@@ -179,7 +179,7 @@ describe('public portfolio', () => {
     }
   })
 
-  it('pairs every publication title with its DOI link', () => {
+  test('pairs every publication title with its DOI link', () => {
     setup(<App />)
     const section = within(screen.getByRole('region', { name: 'Selected publications' }))
     for (const paper of Object.values(publications)) {

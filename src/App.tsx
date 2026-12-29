@@ -14,7 +14,7 @@ import styles from './App.module.css'
 
 const navigation = ['Work', 'Skills', 'Experience', 'Publications']
 
-export function Header() {
+export const Header = () => {
   const [opened, { toggle, close }] = useDisclosure()
   const header = useClickOutside<HTMLElement>(close)
   const burger = useRef<HTMLButtonElement>(null)
@@ -45,7 +45,7 @@ export function Header() {
   )
 }
 
-function Profiles() {
+const Profiles = () => {
   return (
     <>
       <a className={styles.profile} href={contact.github}>
@@ -58,7 +58,7 @@ function Profiles() {
   )
 }
 
-function Introduction() {
+const Introduction = () => {
   return (
     <section className={styles.hero} aria-labelledby="name">
       <div className={styles.intro}>
@@ -84,11 +84,11 @@ function Introduction() {
   )
 }
 
-function Tags({ project }: { project: Project }) {
+const Tags = ({ project }: { project: Project }) => {
   return <ul className={styles.tags}>{project.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
 }
 
-export function Work() {
+export const Work = () => {
   const [filter, setFilter] = useState<ProjectFilter>('All')
   const [selected, setSelected] = useState<Project | null>(null)
   const visible = filterProjects(projects, filter)
@@ -140,7 +140,7 @@ export function Work() {
 
 const skillIcons = [IconCode, IconDeviceDesktopCode, IconBrain, IconMathFunction, IconMicroscope, IconCpu]
 
-function Skills() {
+const Skills = () => {
   return (
     <section id="skills" className={styles.tinted} aria-labelledby="skills-title">
       <div className={styles.section}>
@@ -162,7 +162,7 @@ function Skills() {
   )
 }
 
-function Career() {
+const Career = () => {
   return (
     <div id="experience" className={styles.section}>
       <SimpleGrid cols={{base: 1, sm: 2}} spacing={64}>
@@ -188,7 +188,7 @@ function Career() {
   )
 }
 
-function Publications() {
+const Publications = () => {
   return (
     <section className={styles.section} id="publications" aria-labelledby="papers-title">
       <div className={styles.sectionHead}>
@@ -208,7 +208,7 @@ function Publications() {
   )
 }
 
-function App() {
+const App = () => {
   return (
     <>
       <a href="#main" className={styles.skip}>Skip to content</a>
