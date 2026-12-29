@@ -13,16 +13,23 @@ pnpm dev
 
 Open the address printed by Vite, normally <http://localhost:5173/gh-pages/>.
 
-## Check the production site
+## Testing
 
-```sh
-pnpm lint
-pnpm build
-pnpm test
-pnpm preview
-```
+Use Vitest during development. Use Playwright before publishing or when changing layout, navigation or browser behaviour.
 
-Playwright starts a temporary preview on port 4173. Stop any other preview on that port before testing. Tests use Google Chrome if installed at its standard Linux path. Otherwise, run `pnpm exec playwright install chromium` once or set `PLAYWRIGHT_CHANNEL=chrome` to use an existing Chrome installation. The tests check navigation, project filters, keyboard interaction, CV download, responsive layout and automated accessibility rules. Screenshots are saved under `test-results/`.
+| Command | What it runs |
+| --- | --- |
+| `pnpm test` | Run the Vitest suite once, without building the site or launching a browser |
+| `pnpm test:watch` | Rerun affected tests as files change |
+| `pnpm lint` | Check the code with Oxlint |
+| `pnpm test:e2e` | Type-check, build, then run Playwright against the production preview |
+| `pnpm build` followed by `pnpm preview` | Inspect a production build locally |
+
+Keep fast tests next to the source in `src/**/*.test.ts` and `src/**/*.test.tsx`. Project filtering and content checks run in Node. React Testing Library exercises menu state, filters, project details and public links in jsdom. Use `pnpm test -t "navigation menu"` to focus on one group.
+
+The three Playwright tests in `tests/` cover desktop keyboard focus, mobile anchor navigation and the real PDF download under the GitHub Pages path. The layout checks reuse each page across viewport sizes and run axe accessibility scans on desktop, mobile and the project dialog. Screenshots are saved under `test-results/`.
+
+Playwright starts a temporary preview on port 4173. Stop any other preview on that port before running the suite. Tests use Google Chrome if installed at its standard Linux path. Otherwise, run `pnpm exec playwright install chromium` once or set `PLAYWRIGHT_CHANNEL=chrome` to use an existing Chrome installation.
 
 ## Update the portfolio
 
@@ -33,6 +40,6 @@ Playwright starts a temporary preview on port 4173. Stop any other preview on th
 
 ## Publish manually
 
-After the workflow is on the default branch, choose **GitHub Actions** as the source under **Settings → Pages**. Under **Actions → Deploy portfolio to GitHub Pages**, select **Run workflow** on the intended branch. The workflow installs locked dependencies, lints, builds and deploys only `dist/`. Pushing changes alone does not publish the site.
+After the workflow is on the default branch, choose **GitHub Actions** as the source under **Settings → Pages**. Under **Actions → Deploy portfolio to GitHub Pages**, select **Run workflow** on the intended branch. The workflow installs locked dependencies, runs lint and Vitest, builds and deploys only `dist/`. Pushing changes alone does not publish the site.
 
 The Vite base is `/gh-pages/`. If moving to another repository or a custom domain, update the base, the absolute sharing URLs and the preview URL in the Playwright configuration.
