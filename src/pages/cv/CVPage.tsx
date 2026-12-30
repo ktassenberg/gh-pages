@@ -1,9 +1,20 @@
-import { useState } from "react"
-import { Button, Modal, SegmentedControl, SimpleGrid, Timeline } from "@mantine/core"
+import { useEffect, useState } from "react"
+import {
+  Button,
+  Divider,
+  Modal,
+  SegmentedControl,
+  SimpleGrid,
+  TextInput,
+  Timeline,
+  UnstyledButton,
+} from "@mantine/core"
 import {
   IconArrowRight,
   IconArrowUpRight,
   IconBrain,
+  IconCheck,
+  IconLink,
   IconCode,
   IconCpu,
   IconDeviceDesktopCode,
@@ -14,24 +25,26 @@ import {
   IconUsers,
   IconMicroscope,
 } from "@tabler/icons-react"
-import { Link } from "react-router"
+import { useClipboard } from "@mantine/hooks"
+import { Link, useLocation, useNavigate } from "react-router"
 import { Tags } from "../../components/Tags"
 import {
   contact,
   education,
   experience,
   filterProjects,
+  projectFromSearch,
+  projectPath,
   projects,
   publications,
   skills,
-  type Project,
   type ProjectFilter,
 } from "../../portfolio"
 
 const cvSections = [
-  { label: "Selected work", href: "#work" },
-  { label: "Technical skills", href: "#skills" },
   { label: "Experience and education", href: "#experience" },
+  { label: "Technical skills", href: "#skills" },
+  { label: "Selected work", href: "#work" },
   { label: "Publications", href: "#publications" },
 ]
 
@@ -42,12 +55,13 @@ const CVIntroduction = () => (
       <p className="cv-role">Karl Tassenberg · Lead Full Stack Engineer</p>
       <Button
         component="a"
+        className="phone:px-3"
         href={contact.cv}
         download
         size="md"
         leftSection={<IconDownload size={19} aria-hidden />}
       >
-        Download CV
+        Download CV (PDF, 2 pages)
       </Button>
       <nav className="cv-sections" aria-label="CV sections">
         {cvSections.map(({ label, href }) => (
@@ -60,12 +74,61 @@ const CVIntroduction = () => (
   </section>
 )
 
-export const Work = () => {
-  const [filter, setFilter] = useState<ProjectFilter>("All")
-  const [selected, setSelected] = useState<Project | null>(null)
-  const visible = filterProjects(projects, filter)
+const CopyProjectLink = ({ slug }: { slug: string }) => {
+  const url = new URL(projectPath(slug), "https://ktassenberg.co.uk").href
+  const { copy, copied, error } = useClipboard()
   return (
-    <section id="work" className="cv-section" aria-labelledby="work-title">
+    <div className="mt-2">
+      <Divider />
+      <UnstyledButton className="cv-link" onClick={() => copy(url)}>
+        {copied ? <IconCheck size={18} aria-hidden /> : <IconLink size={18} aria-hidden />}
+        {copied ? "Link copied" : "Copy project link"}
+      </UnstyledButton>
+      <div role="status" className="sr-only">
+        {copied ? "Link copied" : error && "Copy the project link manually from the field below."}
+      </div>
+      {error && (
+        <TextInput
+          mt="sm"
+          label="Copy this project link manually"
+          classNames={{ label: "mb-2" }}
+          autoFocus
+          readOnly
+          value={url}
+          onFocus={event => event.currentTarget.select()}
+        />
+      )}
+    </div>
+  )
+}
+
+export const Work = () => {
+  const { search, hash, state } = useLocation()
+  const navigate = useNavigate()
+  const selected = projectFromSearch(search)
+  const [filter, setFilter] = useState<ProjectFilter>(state?.projectFilter ?? "All")
+  // Forward navigation may reopen a project hidden by a newly chosen filter.
+  if (selected && filter !== "All" && selected.category !== filter) setFilter("All")
+  const visible = filterProjects(projects, filter)
+
+  const params = new URLSearchParams(search)
+  const invalidProject = !selected && params.has("project")
+  params.delete("project")
+  const cleanSearch = params.toString()
+  useEffect(() => {
+    if (invalidProject) {
+      void navigate({ search: cleanSearch, hash }, { replace: true, preventScrollReset: true })
+    }
+  }, [invalidProject, cleanSearch, hash, navigate])
+
+  const closeProject = () => {
+    // Only a grid selection is guaranteed to have a CV entry immediately behind it.
+    if (state?.projectFilter) void navigate(-1)
+    else void navigate({ search: cleanSearch, hash }, { replace: true, preventScrollReset: true })
+  }
+
+  return (
+    <section id="work" tabIndex={-1} className="cv-section" aria-labelledby="work-title">
       <div className="cv-section-head">
         <h2 id="work-title">Selected work</h2>
         <SegmentedControl
@@ -97,7 +160,13 @@ export const Work = () => {
               <h3>
                 <button
                   className="cv-open"
-                  onClick={() => setSelected(project)}
+                  id={"project-" + project.slug}
+                  onClick={() => {
+                    void navigate(projectPath(project.slug, search), {
+                      state: { projectFilter: filter },
+                      preventScrollReset: true,
+                    })
+                  }}
                   aria-haspopup="dialog"
                 >
                   {project.title}
@@ -115,7 +184,8 @@ export const Work = () => {
         title={selected?.title}
         size="lg"
         centered
-        onClose={() => setSelected(null)}
+        onClose={closeProject}
+        returnFocus={false}
         padding="xl"
         radius="lg"
         closeButtonProps={{ "aria-label": "Close project" }}
@@ -148,6 +218,7 @@ export const Work = () => {
                 Read related paper <IconArrowUpRight size={18} aria-hidden />
               </a>
             )}
+            <CopyProjectLink key={selected.slug} slug={selected.slug} />
           </div>
         )}
       </Modal>
@@ -169,7 +240,7 @@ const skillIcons = {
 
 const Skills = () => {
   return (
-    <section id="skills" className="cv-tinted" aria-labelledby="skills-title">
+    <section id="skills" tabIndex={-1} className="cv-tinted" aria-labelledby="skills-title">
       <div className="cv-section">
         <h2 id="skills-title">Technical skills</h2>
         <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing={42} verticalSpacing={34}>
@@ -191,7 +262,7 @@ const Skills = () => {
 
 const Career = () => {
   return (
-    <div id="experience" className="cv-section">
+    <div id="experience" tabIndex={-1} className="cv-section">
       <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-16 narrow:grid-cols-1">
         {(["Experience", "Education"] as const).map(heading => (
           <section key={heading} aria-label={heading}>
@@ -224,7 +295,7 @@ const Career = () => {
 
 const Publications = () => {
   return (
-    <section className="cv-section" id="publications" aria-labelledby="papers-title">
+    <section className="cv-section" id="publications" tabIndex={-1} aria-labelledby="papers-title">
       <div className="cv-section-head">
         <h2 id="papers-title">Selected publications</h2>
         <a className="cv-link" href={contact.researchGate}>
@@ -248,9 +319,9 @@ const Publications = () => {
 export const CVPage = () => (
   <>
     <CVIntroduction />
-    <Work />
-    <Skills />
     <Career />
+    <Skills />
+    <Work />
     <Publications />
   </>
 )

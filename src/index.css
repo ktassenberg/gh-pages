@@ -145,7 +145,7 @@
     margin-inline: auto;
     padding-block: clamp(52px, 5.4vw, 80px);
   }
-  .cv-section:has(.cv-filter) {
+  .cv-intro + .cv-section {
     padding-top: clamp(42px, 4vw, 58px);
   }
   .cv-section + .cv-section {
@@ -237,6 +237,9 @@
   .cv-caption span {
     opacity: 0.65;
     margin-inline: 6px;
+  }
+  .cv-modal-title {
+    margin-bottom: 0;
   }
   .cv-open,
   .cv-modal-title {

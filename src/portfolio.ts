@@ -5,6 +5,7 @@ import ichnite from "./assets/ichnite.webp"
 import bragg from "./assets/bragg.webp"
 import models from "./assets/models.webp"
 import pore from "./assets/pore.webp"
+import { cvPath } from "./layout"
 
 export const contact = {
   email: "ktassenberg@hotmail.com",
@@ -77,6 +78,7 @@ export const personalProjects: RepositoryProject[] = [
 ]
 
 export type Project = {
+  slug: string
   title: string
   category: "Engineering" | "Research"
   demonstration?: { label: string; href: string }
@@ -96,8 +98,20 @@ export const filterProjects = (items: readonly Project[], filter: ProjectFilter)
   return filter === "All" ? items : items.filter(item => item.category === filter)
 }
 
+export const projectPath = (slug: string, search = "") => {
+  const params = new URLSearchParams(search)
+  params.set("project", slug)
+  return cvPath + "?" + params
+}
+
+export const projectFromSearch = (search: string) => {
+  const slugs = new URLSearchParams(search).getAll("project")
+  return slugs.length === 1 ? projects.find(project => project.slug === slugs[0]) : undefined
+}
+
 export const projects: Project[] = [
   {
+    slug: "alchemite",
     title: "Alchemite",
     category: "Engineering",
     organisation: "Intellegens",
@@ -109,6 +123,7 @@ export const projects: Project[] = [
     skills: ["React", "TypeScript", "Python"],
   },
   {
+    slug: "alchemite-insight",
     title: "Alchemite Insight",
     category: "Engineering",
     organisation: "Intellegens",
@@ -124,6 +139,7 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "denmap",
     title: "DenMap",
     category: "Research",
     repository: denMapRepository,
@@ -138,6 +154,7 @@ export const projects: Project[] = [
     paper: "denmap",
   },
   {
+    slug: "ichnite",
     title: "Ichnite",
     category: "Engineering",
     organisation: "Intellegens",
@@ -149,6 +166,7 @@ export const projects: Project[] = [
     skills: ["Data engineering", "SMILES", "CALPHAD"],
   },
   {
+    slug: "bragg-dip",
     title: "3D Bragg-dip mapping",
     category: "Research",
     organisation: "ISIS Neutron and Muon Source",
@@ -161,6 +179,7 @@ export const projects: Project[] = [
     paper: "bragg",
   },
   {
+    slug: "frontier-world-models",
     title: "Frontier/World Models",
     category: "Engineering",
     organisation: "Intellegens",
@@ -172,6 +191,7 @@ export const projects: Project[] = [
     skills: ["CALPHAD", "Kawin", "Code_Aster"],
   },
   {
+    slug: "gaktpore",
     title: "GAKTPore",
     category: "Research",
     organisation: "University of Leicester",

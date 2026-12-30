@@ -4,12 +4,18 @@ import {
   IconArrowRight,
   IconArrowUpRight,
   IconBrandGithub,
+  IconMapPin,
 } from "@tabler/icons-react"
 import { Link } from "react-router"
 import { twMerge } from "tailwind-merge"
 import { Tags } from "../../components/Tags"
 import { contentWidth, cvPath, darkOutline, linkLayout, sectionSpacing } from "../../layout"
-import { personalProjects, publications, type RepositoryProject } from "../../portfolio"
+import {
+  personalProjects,
+  projectPath,
+  publications,
+  type RepositoryProject,
+} from "../../portfolio"
 import portrait from "./karl.webp"
 import lattice from "./lattice.svg"
 
@@ -30,18 +36,28 @@ const Introduction = () => {
             Karl Tassenberg<span className="text-accent">.</span>
           </h1>
           <p
-            className="mt-2 mb-[19px] text-[clamp(1.12rem,1.78vw,1.52rem)] leading-[1.4]
+            className="mt-2 text-[clamp(1.12rem,1.78vw,1.52rem)] leading-[1.4]
             font-[540] tracking-[-.027em] text-balance text-accent
-            narrow:mx-auto narrow:mt-2.5 narrow:mb-[15px] narrow:max-w-[24em]"
+            narrow:mx-auto narrow:mt-2.5 narrow:max-w-[24em]"
           >
             Lead Full Stack Engineer &amp; Materials Scientist
           </p>
+          <p className="mt-1.5 mb-[19px] flex items-center gap-1.5 text-[.94rem] narrow:mb-[15px] narrow:justify-center">
+            <IconMapPin size={17} stroke={1.7} aria-hidden />
+            Northampton, United Kingdom
+          </p>
           <p className="max-w-[565px] text-[clamp(1rem,1.34vw,1.15rem)] leading-[1.73] tablet:max-w-[95%] narrow:mx-auto narrow:max-w-[32em] narrow:leading-[1.62]">
             I lead front-end development for Alchemite at{" "}
-            <strong className="font-semibold text-ink">Intellegens</strong>. I build React
-            interfaces and Python services for scientists and engineers. I helped develop Alchemite
-            Insight, which uses generative AI to explain scientific plots.
+            <strong className="font-semibold text-ink">Intellegens</strong>, combining software
+            architecture, technical leadership and applied AI. I build React interfaces and Python
+            services that help scientists and engineers analyse complex data.
           </p>
+          <Link
+            to={projectPath("alchemite-insight")}
+            className={twMerge(linkLayout, "mt-3 w-fit text-balance text-accent narrow:mx-auto")}
+          >
+            Explore my work on Alchemite Insight <IconArrowUpRight size={17} aria-hidden />
+          </Link>
           <div className="mt-[31px] flex flex-wrap items-center gap-[26px] text-ink tablet:gap-[18px] compact:gap-x-[14px] narrow:mt-[23px] narrow:justify-center narrow:gap-x-[22px] phone:mx-auto phone:max-w-[300px]">
             <Button
               component={Link}

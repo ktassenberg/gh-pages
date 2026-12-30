@@ -33,6 +33,18 @@ describe("filterProjects", () => {
 })
 
 describe("portfolio content", () => {
+  test("keeps stable, distinct project slugs for shared links", () => {
+    expect(Object.fromEntries(projects.map(project => [project.title, project.slug]))).toEqual({
+      Alchemite: "alchemite",
+      "Alchemite Insight": "alchemite-insight",
+      DenMap: "denmap",
+      Ichnite: "ichnite",
+      "3D Bragg-dip mapping": "bragg-dip",
+      "Frontier/World Models": "frontier-world-models",
+      GAKTPore: "gaktpore",
+    })
+  })
+
   test("keeps the ML transition and migrations under their respective roles", () => {
     expect(
       experience.filter(role => role.company === "Intellegens").map(role => role.dates),

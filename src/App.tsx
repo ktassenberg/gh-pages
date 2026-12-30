@@ -19,7 +19,7 @@ import {
   IconSun,
 } from "@tabler/icons-react"
 import { contentWidth, cvPath, darkOutline, homePath, linkLayout, sectionSpacing } from "./layout"
-import { contact } from "./portfolio"
+import { contact, projectFromSearch } from "./portfolio"
 
 const profileLink = twMerge(linkLayout, "tablet:text-[.88rem] hover:text-footer-accent")
 
@@ -141,21 +141,30 @@ const Profiles = () => {
 }
 
 const App = () => {
-  const { pathname, hash } = useLocation()
-  const previousLocation = useRef({ pathname, hash })
+  const { pathname, hash, search, state } = useLocation()
+  const project = pathname === cvPath ? projectFromSearch(search) : undefined
+  const fromGrid = Boolean(state?.projectFilter)
+  const previousLocation = useRef({ pathname, hash, project, fromGrid })
   const main = useRef<HTMLElement>(null)
   const title = useMatches().at(-1)?.handle
 
   useEffect(() => {
-    if (typeof title === "string") document.title = title
+    if (typeof title === "string") {
+      document.title = project ? project.title + " | Karl Tassenberg" : title
+    }
 
     const previous = previousLocation.current
-    if (previous.pathname !== pathname || previous.hash !== hash) {
-      previousLocation.current = { pathname, hash }
+    previousLocation.current = { pathname, hash, project, fromGrid }
+    if (project) return // The dialog takes focus.
+    if (previous.project && previous.pathname === pathname) {
+      const card = document.getElementById("project-" + previous.project.slug)
+      card?.focus({ preventScroll: true })
+      card?.scrollIntoView?.({ block: previous.fromGrid ? "nearest" : "center" })
+    } else if (previous.pathname !== pathname || previous.hash !== hash) {
       const target = document.getElementById(hash.slice(1)) ?? main.current
       target?.focus({ preventScroll: true })
     }
-  }, [pathname, hash, title])
+  }, [pathname, hash, title, project, fromGrid])
 
   return (
     <>

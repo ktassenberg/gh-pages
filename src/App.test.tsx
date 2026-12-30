@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactElement } from "react"
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import "@testing-library/jest-dom/vitest"
 import { afterEach, describe, expect, test, vi } from "vitest"
@@ -42,6 +42,7 @@ const renderPage = (path = "/") => {
       <RouterProvider router={router} />
     </MantineProvider>,
   )
+  return router
 }
 
 describe("navigation menu", () => {
@@ -192,6 +193,57 @@ describe("selected work", () => {
   })
 })
 
+describe("project links", () => {
+  test.each(projects)("opens $title directly from its public link", ({ slug, title }) => {
+    renderPage("/cv/?project=" + slug)
+    expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument()
+    expect(document.title).toBe(title + " | Karl Tassenberg")
+  })
+
+  test.each(["missing", "", "denmap&project=ichnite"])(
+    "removes an invalid selection (%s)",
+    async value => {
+      const router = renderPage("/cv/?src=test&project=" + value)
+      await waitFor(() => expect(router.state.location.search).toBe("?src=test"))
+      expect(router.state.historyAction).toBe("REPLACE")
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    },
+  )
+
+  test("copies only the public URL and clears the confirmation when closed", async () => {
+    const user = userEvent.setup()
+    const router = renderPage("/cv/?src=test&project=denmap#work")
+    await user.click(screen.getByRole("button", { name: "Copy project link" }))
+    expect(await navigator.clipboard.readText()).toBe(
+      "https://ktassenberg.co.uk/cv/?project=denmap",
+    )
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied")
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    expect(router.state.location).toMatchObject({ search: "?src=test", hash: "#work" })
+    expect(router.state.historyAction).toBe("REPLACE")
+    expect(document.title).toBe("Curriculum vitae | Karl Tassenberg")
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    expect(router.state.location.search).toBe("?src=test&project=denmap")
+    expect(screen.getByRole("button", { name: "Copy project link" })).toBeInTheDocument()
+  })
+
+  test("offers a selectable link on clipboard denial and resets it for another project", async () => {
+    const user = userEvent.setup()
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("Denied"))
+    renderPage("/cv/?project=ichnite")
+    await user.click(screen.getByRole("button", { name: "Copy project link" }))
+    write.mockRestore()
+    const input = screen.getByRole("textbox", { name: "Copy this project link manually" })
+    expect(input).toHaveAttribute("readonly")
+    expect(input).toHaveValue("https://ktassenberg.co.uk/cv/?project=ichnite")
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+  })
+})
+
 describe("public portfolio", () => {
   test("provides a single main heading and a skip link to the main landmark", () => {
     renderPage()
@@ -205,7 +257,13 @@ describe("public portfolio", () => {
   test("leads to the repository section and the separate CV", () => {
     renderPage()
     const main = within(screen.getByRole("main"))
-    expect(main.getByText(/Alchemite Insight/)).toBeInTheDocument()
+    expect(main.getByText("Northampton, United Kingdom")).toBeInTheDocument()
+    expect(
+      main.getByText(/software architecture, technical leadership and applied AI/),
+    ).toBeInTheDocument()
+    expect(
+      main.getByRole("link", { name: "Explore my work on Alchemite Insight" }),
+    ).toHaveAttribute("href", "/cv/?project=alchemite-insight")
     const projectSection = main.getByRole("region", { name: "Personal projects" })
     expect(main.getByRole("link", { name: "View projects" })).toHaveAttribute(
       "href",
@@ -293,7 +351,17 @@ describe("public portfolio", () => {
     )
     expect(nav.getByRole("link", { name: "CV" })).toHaveAttribute("aria-current", "page")
     const cvNav = within(screen.getByRole("navigation", { name: "CV sections" }))
-    for (const link of cvNav.getAllByRole("link")) {
+    const links = cvNav.getAllByRole("link")
+    expect(links.map(link => link.textContent)).toEqual([
+      "Experience and education",
+      "Technical skills",
+      "Selected work",
+      "Publications",
+    ])
+    const ids = ["experience", "skills", "work", "publications"]
+    expect(links.map(link => (link as HTMLAnchorElement).hash.slice(1))).toEqual(ids)
+    expect(Array.from(document.querySelectorAll("main > [id]"), section => section.id)).toEqual(ids)
+    for (const link of links) {
       const id = (link as HTMLAnchorElement).hash.slice(1)
       const section = document.getElementById(id)
       expect(section).toBeInTheDocument()
@@ -319,7 +387,7 @@ describe("public portfolio", () => {
 
   test("offers the public PDF as a download relative to the configured base", () => {
     renderPage("/cv/")
-    const cv = screen.getByRole("link", { name: "Download CV" })
+    const cv = screen.getByRole("link", { name: "Download CV (PDF, 2 pages)" })
     expect(cv).toHaveAttribute("href", import.meta.env.BASE_URL + "Karl_Tassenberg_CV.pdf")
     expect(cv).toHaveAttribute("download")
   })
