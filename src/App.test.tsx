@@ -115,7 +115,7 @@ describe("selected work", () => {
     await user.click(screen.getByRole("radio", { name: "Research" }))
     expect(titles()).toEqual(["DenMap", "3D Bragg-dip mapping", "GAKTPore"])
     await user.click(screen.getByRole("radio", { name: "Engineering" }))
-    expect(titles()).toEqual(["Alchemite", "Ichnite", "Frontier/World Models"])
+    expect(titles()).toEqual(["Alchemite", "Alchemite Insight", "Ichnite", "Frontier/World Models"])
     await user.click(screen.getByRole("radio", { name: "All" }))
     expect(titles()).toEqual(all)
   })
@@ -130,7 +130,7 @@ describe("selected work", () => {
       "TypeScript",
       "Python",
     ])
-    expect(dialog.getByText(/coordinate front-end projects/)).toBeInTheDocument()
+    expect(dialog.getByText(/migrated the front end to Vite/)).toBeInTheDocument()
   })
 
   test.each([
@@ -144,6 +144,17 @@ describe("selected work", () => {
     expect(dialog.getByRole("link", { name: "Read related paper" })).toHaveAttribute(
       "href",
       "https://doi.org/" + doi,
+    )
+  })
+
+  test("shows the official Insight demonstration in its own project dialog", async () => {
+    const user = setup(<Work />)
+    await user.click(screen.getByRole("button", { name: "Alchemite Insight" }))
+    const dialog = within(screen.getByRole("dialog", { name: "Alchemite Insight" }))
+    expect(dialog.getByText(/reviewed most front-end changes/)).toBeInTheDocument()
+    expect(dialog.getByRole("link", { name: "Official product demonstration" })).toHaveAttribute(
+      "href",
+      "https://intellegens.com/introducing-alchemite-insight-combining-the-power-of-generative-ai-and-advanced-machine-learning-for-rd/",
     )
   })
 
@@ -194,6 +205,7 @@ describe("public portfolio", () => {
   test("leads to the repository section and the separate CV", () => {
     renderPage()
     const main = within(screen.getByRole("main"))
+    expect(main.getByText(/Alchemite Insight/)).toBeInTheDocument()
     const projectSection = main.getByRole("region", { name: "Personal projects" })
     expect(main.getByRole("link", { name: "View projects" })).toHaveAttribute(
       "href",
@@ -291,6 +303,20 @@ describe("public portfolio", () => {
     expect(screen.getByRole("heading", { name: "Education" })).toBeInTheDocument()
   })
 
+  test("shows four Intellegens roles, both doctoral milestones and nine skill groups", () => {
+    renderPage("/cv/")
+    const career = within(screen.getByRole("region", { name: "Experience" }))
+    expect(career.getAllByText("Intellegens")).toHaveLength(4)
+    expect(career.getAllByRole("heading", { name: /Machine Learning Engineer/ })).toHaveLength(2)
+    const education = within(screen.getByRole("region", { name: "Education" }))
+    expect(education.getByText(/research in 2022.*awarded my PhD in 2024/)).toBeInTheDocument()
+    expect(
+      education.getByText("Master of Physics with Nanoscience and Technology"),
+    ).toBeInTheDocument()
+    const skills = within(screen.getByRole("region", { name: "Technical skills" }))
+    expect(skills.getAllByRole("heading", { level: 3 })).toHaveLength(9)
+  })
+
   test("offers the public PDF as a download relative to the configured base", () => {
     renderPage("/cv/")
     const cv = screen.getByRole("link", { name: "Download CV" })
@@ -311,6 +337,10 @@ describe("public portfolio", () => {
     page => {
       renderPage(page === "home" ? "/" : `/${page}/`)
       const footer = within(screen.getByRole("contentinfo"))
+      expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+        "href",
+        "https://www.linkedin.com/in/karl-tassenberg-5642111a6/",
+      )
       expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
         "href",
         "https://github.com/ktassenberg",

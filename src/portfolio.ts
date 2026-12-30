@@ -1,4 +1,5 @@
 import alchemite from "./assets/alchemite.webp"
+import insight from "./assets/insight.svg"
 import denmap from "./assets/denmap.webp"
 import ichnite from "./assets/ichnite.webp"
 import bragg from "./assets/bragg.webp"
@@ -7,6 +8,7 @@ import pore from "./assets/pore.webp"
 
 export const contact = {
   email: "ktassenberg@hotmail.com",
+  linkedin: "https://www.linkedin.com/in/karl-tassenberg-5642111a6/",
   github: "https://github.com/ktassenberg",
   researchGate: "https://www.researchgate.net/profile/Karl-Tassenberg/research",
   cv: import.meta.env.BASE_URL + "Karl_Tassenberg_CV.pdf",
@@ -77,6 +79,7 @@ export const personalProjects: RepositoryProject[] = [
 export type Project = {
   title: string
   category: "Engineering" | "Research"
+  demonstration?: { label: string; href: string }
   repository?: string
   caseStudy?: string
   organisation: string
@@ -102,8 +105,23 @@ export const projects: Project[] = [
     summary:
       "I lead front-end development for a machine learning platform used by scientists and engineers.",
     detail:
-      "I built React and TypeScript interfaces and the Python services behind them. Today I coordinate front-end projects, maintain the codebase and work to make the platform easier to use for customers with different levels of technical experience.",
+      "I plan how the React interface and Python services work together. I migrated the front end to Vite and Vitest and helped move our browser tests to Playwright. Our CI pipeline checks individual components, browser behaviour with mocked APIs and the full application running end to end.",
     skills: ["React", "TypeScript", "Python"],
+  },
+  {
+    title: "Alchemite Insight",
+    category: "Engineering",
+    organisation: "Intellegens",
+    image: insight,
+    summary:
+      "I helped build the Explain feature, which lets scientists ask for a plain-language explanation of a plot.",
+    detail:
+      "I wrote back-end code to reconstruct plots, including 3D views of how two properties interact. I helped design the AI agent and decide what context it needs to interpret each plot. For the chat interface, I reviewed most front-end changes and selected back-end changes.",
+    skills: ["Generative AI", "Data visualisation", "Python"],
+    demonstration: {
+      label: "Official product demonstration",
+      href: "https://intellegens.com/introducing-alchemite-insight-combining-the-power-of-generative-ai-and-advanced-machine-learning-for-rd/",
+    },
   },
   {
     title: "DenMap",
@@ -115,7 +133,7 @@ export const projects: Project[] = [
     summary:
       "I built an image analysis tool that automatically locates dendrite cores in single-crystal alloys.",
     detail:
-      "As an alloy solidifies, it forms branching structures called dendrites. I used OpenCV template matching to map their centres across large images and built a desktop interface so researchers could review the results without writing code.",
+      "I used OpenCV template matching to map the centres of branching structures in alloy samples. In our published study, DenMap achieved over 97% detection accuracy and processed 400-megapixel images within ten minutes.",
     skills: ["Python", "OpenCV", "GUI design"],
     paper: "denmap",
   },
@@ -127,8 +145,8 @@ export const projects: Project[] = [
     summary:
       "I developed the analysis framework that became the foundation for Alchemite extensions.",
     detail:
-      "Researchers work with very different kinds of data. Ichnite supported molecular structures written in SMILES notation, time series, CALPHAD thermodynamic data and images within a single framework.",
-    skills: ["Scientific data", "SMILES", "CALPHAD"],
+      "With Ichnite, researchers could process molecular structures in SMILES notation, time series, CALPHAD thermodynamic data and images in one system.",
+    skills: ["Data engineering", "SMILES", "CALPHAD"],
   },
   {
     title: "3D Bragg-dip mapping",
@@ -168,60 +186,126 @@ export const projects: Project[] = [
 ]
 
 export const skills = [
-  { title: "Languages", items: "Python, TypeScript, JavaScript, C and C++" },
-  { title: "Web development", items: "React, Vite, Next.js, FastAPI, Connexion and SQLAlchemy" },
   {
-    title: "Machine learning",
-    items: "TensorFlow, Keras, scikit-learn, Bayesian optimisation and on-device inference",
+    title: "Programming languages",
+    icon: "code",
+    items: "Python, TypeScript, JavaScript, C and C++",
+  },
+  {
+    title: "Front-end development",
+    icon: "desktop",
+    items: "React, Vite, Next.js and Tailwind CSS",
+  },
+  {
+    title: "Back end and data",
+    icon: "database",
+    items:
+      "Python services, FastAPI, REST APIs, PostgreSQL, SQLAlchemy, Connexion and data engineering",
+  },
+  {
+    title: "AI and machine learning",
+    icon: "brain",
+    items:
+      "Generative AI, agent design, Bayesian optimisation, PyTorch, TensorFlow, Keras and scikit-learn",
+  },
+  {
+    title: "Testing and automation",
+    icon: "tests",
+    items: "Unit, integration and end-to-end testing with Vitest, Playwright, Jest and Cypress",
+  },
+  {
+    title: "Development and delivery",
+    icon: "delivery",
+    items: "Docker, Git, GitHub, CI/CD pipelines and Jira",
+  },
+  {
+    title: "Architecture and leadership",
+    icon: "team",
+    items:
+      "Technical planning, software architecture, code review, mentoring, onboarding and pair programming",
   },
   {
     title: "Scientific computing",
-    items: "NumPy, SciPy, OpenCV, Numba, Matplotlib and native Python extensions",
+    icon: "science",
+    items: "Image analysis, numerical methods, NumPy, SciPy, OpenCV, Numba and Matplotlib",
   },
   {
-    title: "Materials & imaging",
-    items: "CALPHAD, Kawin, Code_Aster, neutron imaging, electron microscopy and X-ray tomography",
+    title: "Materials and hardware",
+    icon: "hardware",
+    items:
+      "CALPHAD, Kawin, Code_Aster, USB data acquisition, wxWidgets desktop applications and native Python extensions",
   },
-  {
-    title: "Hardware & desktop",
-    items: "ADC circuit design, soldering, USB interfacing, wxWidgets and desktop interfaces",
-  },
-]
+] as const
 
-export const experience = [
+type TimelineEntry = {
+  id: string
+  dates: string
+  title: string
+  company?: string
+  text: string
+  highlights?: string[]
+}
+
+export const experience: TimelineEntry[] = [
   {
-    dates: "2025 – present",
+    id: "lead-full-stack",
+    dates: "Jul 2025 – present",
     title: "Lead Full Stack Engineer",
     company: "Intellegens",
-    text: "I lead front-end work on Alchemite, coordinating usability improvements and keeping the codebase up to date with security standards.",
+    text: "I lead front-end architecture and planning for Alchemite and continue to develop Bayesian optimisation algorithms.",
+    highlights: [
+      "I mentor engineers through onboarding and pair programming, and review web and scientific code, including the Alchemite Excel add-in.",
+      "I migrated the front end from Create React App to Vite, Jest to Vitest and Tailwind CSS v3 to v4. I also refactored React components for automatic memoisation.",
+      "I helped build Alchemite Insight’s Explain feature and choose the data its AI agent uses to interpret scientific plots.",
+    ],
   },
   {
-    dates: "2024 – 2025",
+    id: "full-stack",
+    dates: "Jul 2024 – Jul 2025",
     title: "Full Stack Engineer",
     company: "Intellegens",
-    text: "I developed React and TypeScript interfaces alongside the Python services that power them.",
+    text: "I built React and TypeScript interfaces and Python services to bring AI features into scientific analysis.",
+    highlights: [
+      "I helped migrate browser tests from Cypress to Playwright and reviewed pull requests for correctness and regression coverage.",
+      "I contributed to Alchemite’s Bayesian optimisation algorithms.",
+    ],
   },
   {
-    dates: "2022 – 2024",
-    title: "Machine Learning Engineer",
+    id: "ml-full-time",
+    dates: "Mar 2023 – Jul 2024",
+    title: "Machine Learning Engineer (full-time)",
     company: "Intellegens",
-    text: "I ran machine learning models on low-power devices, built Ichnite and contributed to Alchemite’s Bayesian optimisation algorithms.",
+    text: "I built Ichnite, developed models for low-power devices and worked on Bayesian optimisation using tree-structured Parzen estimators.",
   },
   {
+    id: "ml-part-time",
+    dates: "Jun 2022 – Mar 2023",
+    title: "Machine Learning Engineer (part-time)",
+    company: "Intellegens",
+    text: "I joined Intellegens during my doctoral research, developing machine learning and scientific software in Python.",
+  },
+  {
+    id: "earlier-roles",
     dates: "2018 – 2022",
-    title: "Teaching, laboratory & software roles",
+    title: "Teaching, laboratory and software roles",
     text: "I helped integrate a CCD detector in 2018–19, trained microscope users as a laboratory technician in 2019–20 and taught practical classes and statistics tutorials from 2019 to 2022.",
   },
 ]
 
-export const education = [
+export const education: TimelineEntry[] = [
   {
-    dates: "2016 – 2022",
+    id: "phd",
+    dates: "2016 – 2024",
     title: "PhD in Materials Science",
     company: "University of Leicester",
-    text: "I studied metal matrix nanocomposites and aluminium casting. I wrote Python software to analyse imaging data and built a USB data acquisition circuit.",
+    text: "I completed my doctoral research in 2022. The university awarded my PhD in 2024 after a successful viva.",
+    highlights: [
+      "I studied metal matrix nanocomposites and aluminium casting, built a USB data acquisition circuit and wrote Python software to analyse imaging data.",
+      "My work with Rolls-Royce and the ISIS Neutron and Muon Source included microscopy, neutron imaging and the analysis of single-crystal alloys.",
+    ],
   },
   {
+    id: "mphys",
     dates: "2012 – 2016",
     title: "Master of Physics with Nanoscience and Technology",
     company: "University of Leicester",

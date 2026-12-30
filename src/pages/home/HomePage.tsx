@@ -38,8 +38,9 @@ const Introduction = () => {
           </p>
           <p className="max-w-[565px] text-[clamp(1rem,1.34vw,1.15rem)] leading-[1.73] tablet:max-w-[95%] narrow:mx-auto narrow:max-w-[32em] narrow:leading-[1.62]">
             I lead front-end development for Alchemite at{" "}
-            <strong className="font-semibold text-ink">Intellegens</strong> and build tools for
-            scientific analysis.
+            <strong className="font-semibold text-ink">Intellegens</strong>. I build React
+            interfaces and Python services for scientists and engineers. I helped develop Alchemite
+            Insight, which uses generative AI to explain scientific plots.
           </p>
           <div className="mt-[31px] flex flex-wrap items-center gap-[26px] text-ink tablet:gap-[18px] compact:gap-x-[14px] narrow:mt-[23px] narrow:justify-center narrow:gap-x-[22px] phone:mx-auto phone:max-w-[300px]">
             <Button

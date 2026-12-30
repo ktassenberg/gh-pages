@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { filterProjects, projects, publications, type Project } from "./portfolio"
+import { experience, filterProjects, projects, publications, type Project } from "./portfolio"
 
 describe("filterProjects", () => {
   const engineering: Project = { ...projects[0], title: "Interface", category: "Engineering" }
@@ -33,6 +33,23 @@ describe("filterProjects", () => {
 })
 
 describe("portfolio content", () => {
+  test("keeps the ML transition and migrations under their respective roles", () => {
+    expect(
+      experience.filter(role => role.company === "Intellegens").map(role => role.dates),
+    ).toEqual([
+      "Jul 2025 – present",
+      "Jul 2024 – Jul 2025",
+      "Mar 2023 – Jul 2024",
+      "Jun 2022 – Mar 2023",
+    ])
+    const [lead, fullStack, ml] = experience
+    expect(lead.highlights?.join(" ")).toMatch(
+      /Create React App to Vite.*Jest to Vitest.*Tailwind CSS v3 to v4/,
+    )
+    expect(fullStack.highlights?.join(" ")).toContain("Cypress to Playwright")
+    expect(ml.text).toContain("Ichnite")
+  })
+
   test("gives each project a distinct name for its button and React key", () => {
     const titles = projects.map(project => project.title.trim().toLowerCase())
     expect(titles).not.toContain("")

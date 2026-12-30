@@ -8,7 +8,10 @@ import {
   IconCpu,
   IconDeviceDesktopCode,
   IconDownload,
-  IconMathFunction,
+  IconDatabase,
+  IconGitBranch,
+  IconTestPipe,
+  IconUsers,
   IconMicroscope,
 } from "@tabler/icons-react"
 import { Link } from "react-router"
@@ -125,6 +128,11 @@ export const Work = () => {
             <p>{selected.summary}</p>
             <p>{selected.detail}</p>
             <Tags skills={selected.skills} />
+            {selected.demonstration && (
+              <a className="cv-link" href={selected.demonstration.href}>
+                {selected.demonstration.label} <IconArrowUpRight size={18} aria-hidden />
+              </a>
+            )}
             {selected.caseStudy && (
               <Link className="cv-link" to={selected.caseStudy}>
                 Read case study <IconArrowRight size={18} aria-hidden />
@@ -147,14 +155,17 @@ export const Work = () => {
   )
 }
 
-const skillIcons = [
-  IconCode,
-  IconDeviceDesktopCode,
-  IconBrain,
-  IconMathFunction,
-  IconMicroscope,
-  IconCpu,
-]
+const skillIcons = {
+  code: IconCode,
+  desktop: IconDeviceDesktopCode,
+  database: IconDatabase,
+  brain: IconBrain,
+  tests: IconTestPipe,
+  delivery: IconGitBranch,
+  team: IconUsers,
+  science: IconMicroscope,
+  hardware: IconCpu,
+}
 
 const Skills = () => {
   return (
@@ -162,8 +173,8 @@ const Skills = () => {
       <div className="cv-section">
         <h2 id="skills-title">Technical skills</h2>
         <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing={42} verticalSpacing={34}>
-          {skills.map(({ title, items }, index) => {
-            const Icon = skillIcons[index]
+          {skills.map(({ title, items, icon }) => {
+            const Icon = skillIcons[icon]
             return (
               <div key={title} className="cv-skill">
                 <Icon size={26} stroke={1.65} aria-hidden />
@@ -181,25 +192,32 @@ const Skills = () => {
 const Career = () => {
   return (
     <div id="experience" className="cv-section">
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={64}>
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-16 narrow:grid-cols-1">
         {(["Experience", "Education"] as const).map(heading => (
           <section key={heading} aria-label={heading}>
             <h2>{heading}</h2>
             <Timeline active={0} bulletSize={13} lineWidth={2}>
               {(heading === "Experience" ? experience : education).map(item => (
-                <Timeline.Item key={item.title}>
+                <Timeline.Item key={item.id}>
                   <div className="cv-entry">
                     <p className="cv-caption">{item.dates}</p>
                     <h3>{item.title}</h3>
                     {item.company && <strong>{item.company}</strong>}
                     <p>{item.text}</p>
+                    {item.highlights && (
+                      <ul>
+                        {item.highlights.map(highlight => (
+                          <li key={highlight}>{highlight}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </Timeline.Item>
               ))}
             </Timeline>
           </section>
         ))}
-      </SimpleGrid>
+      </div>
     </div>
   )
 }

@@ -45,6 +45,14 @@ test("desktop navigation and keyboard focus through the project dialog", async (
   await page.getByRole("link", { name: "View CV" }).click()
   await expect(page).toHaveURL("/cv/")
   await checkLayout(page, testInfo, [768, 1440], "cv.png")
+  const insight = page.getByRole("button", { name: "Alchemite Insight" })
+  await insight.press("Enter")
+  await expect(page.getByRole("link", { name: "Official product demonstration" })).toHaveAttribute(
+    "href",
+    /^https:\/\/intellegens\.com\/introducing-alchemite-insight-/,
+  )
+  await page.keyboard.press("Escape")
+  await expect(insight).toBeFocused()
   await page.getByRole("radio", { name: "All" }).focus()
   await page.keyboard.press("ArrowRight")
   await page.keyboard.press("ArrowRight")

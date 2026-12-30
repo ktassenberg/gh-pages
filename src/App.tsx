@@ -12,6 +12,7 @@ import { useClickOutside, useDisclosure } from "@mantine/hooks"
 import {
   IconArrowUp,
   IconBrandGithub,
+  IconBrandLinkedin,
   IconMail,
   IconMoon,
   IconSchool,
@@ -123,6 +124,10 @@ export const Header = () => {
 const Profiles = () => {
   return (
     <>
+      <a className={profileLink} href={contact.linkedin}>
+        <IconBrandLinkedin size={21} aria-hidden />
+        LinkedIn
+      </a>
       <a className={profileLink} href={contact.github}>
         <IconBrandGithub size={21} aria-hidden />
         GitHub
