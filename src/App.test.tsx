@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactElement } from "react"
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import "@testing-library/jest-dom/vitest"
 import { afterEach, describe, expect, test, vi } from "vitest"
@@ -42,6 +42,7 @@ const renderPage = (path = "/") => {
       <RouterProvider router={router} />
     </MantineProvider>,
   )
+  return router
 }
 
 describe("navigation menu", () => {
@@ -115,7 +116,7 @@ describe("selected work", () => {
     await user.click(screen.getByRole("radio", { name: "Research" }))
     expect(titles()).toEqual(["DenMap", "3D Bragg-dip mapping", "GAKTPore"])
     await user.click(screen.getByRole("radio", { name: "Engineering" }))
-    expect(titles()).toEqual(["Alchemite", "Ichnite", "Frontier/World Models"])
+    expect(titles()).toEqual(["Alchemite", "Alchemite Insight", "Ichnite", "Frontier/World Models"])
     await user.click(screen.getByRole("radio", { name: "All" }))
     expect(titles()).toEqual(all)
   })
@@ -130,7 +131,7 @@ describe("selected work", () => {
       "TypeScript",
       "Python",
     ])
-    expect(dialog.getByText(/coordinate front-end projects/)).toBeInTheDocument()
+    expect(dialog.getByText(/migrated the front end to Vite/)).toBeInTheDocument()
   })
 
   test.each([
@@ -144,6 +145,17 @@ describe("selected work", () => {
     expect(dialog.getByRole("link", { name: "Read related paper" })).toHaveAttribute(
       "href",
       "https://doi.org/" + doi,
+    )
+  })
+
+  test("shows the official Insight demonstration in its own project dialog", async () => {
+    const user = setup(<Work />)
+    await user.click(screen.getByRole("button", { name: "Alchemite Insight" }))
+    const dialog = within(screen.getByRole("dialog", { name: "Alchemite Insight" }))
+    expect(dialog.getByText(/reviewed most front-end changes/)).toBeInTheDocument()
+    expect(dialog.getByRole("link", { name: "Official product demonstration" })).toHaveAttribute(
+      "href",
+      "https://intellegens.com/introducing-alchemite-insight-combining-the-power-of-generative-ai-and-advanced-machine-learning-for-rd/",
     )
   })
 
@@ -181,6 +193,57 @@ describe("selected work", () => {
   })
 })
 
+describe("project links", () => {
+  test.each(projects)("opens $title directly from its public link", ({ slug, title }) => {
+    renderPage("/cv/?project=" + slug)
+    expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument()
+    expect(document.title).toBe(title + " | Karl Tassenberg")
+  })
+
+  test.each(["missing", "", "denmap&project=ichnite"])(
+    "removes an invalid selection (%s)",
+    async value => {
+      const router = renderPage("/cv/?src=test&project=" + value)
+      await waitFor(() => expect(router.state.location.search).toBe("?src=test"))
+      expect(router.state.historyAction).toBe("REPLACE")
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    },
+  )
+
+  test("copies only the public URL and clears the confirmation when closed", async () => {
+    const user = userEvent.setup()
+    const router = renderPage("/cv/?src=test&project=denmap#work")
+    await user.click(screen.getByRole("button", { name: "Copy project link" }))
+    expect(await navigator.clipboard.readText()).toBe(
+      "https://ktassenberg.co.uk/cv/?project=denmap",
+    )
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied")
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    expect(router.state.location).toMatchObject({ search: "?src=test", hash: "#work" })
+    expect(router.state.historyAction).toBe("REPLACE")
+    expect(document.title).toBe("Curriculum vitae | Karl Tassenberg")
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    expect(router.state.location.search).toBe("?src=test&project=denmap")
+    expect(screen.getByRole("button", { name: "Copy project link" })).toBeInTheDocument()
+  })
+
+  test("offers a selectable link on clipboard denial and resets it for another project", async () => {
+    const user = userEvent.setup()
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("Denied"))
+    renderPage("/cv/?project=ichnite")
+    await user.click(screen.getByRole("button", { name: "Copy project link" }))
+    write.mockRestore()
+    const input = screen.getByRole("textbox", { name: "Copy this project link manually" })
+    expect(input).toHaveAttribute("readonly")
+    expect(input).toHaveValue("https://ktassenberg.co.uk/cv/?project=ichnite")
+    await user.click(screen.getByRole("button", { name: "Close project" }))
+    await user.click(screen.getByRole("button", { name: "DenMap" }))
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+  })
+})
+
 describe("public portfolio", () => {
   test("provides a single main heading and a skip link to the main landmark", () => {
     renderPage()
@@ -194,6 +257,13 @@ describe("public portfolio", () => {
   test("leads to the repository section and the separate CV", () => {
     renderPage()
     const main = within(screen.getByRole("main"))
+    expect(main.getByText("Northampton, United Kingdom")).toBeInTheDocument()
+    expect(
+      main.getByText(/software architecture, technical leadership and applied AI/),
+    ).toBeInTheDocument()
+    expect(
+      main.getByRole("link", { name: "Explore my work on Alchemite Insight" }),
+    ).toHaveAttribute("href", "/cv/?project=alchemite-insight")
     const projectSection = main.getByRole("region", { name: "Personal projects" })
     expect(main.getByRole("link", { name: "View projects" })).toHaveAttribute(
       "href",
@@ -281,7 +351,17 @@ describe("public portfolio", () => {
     )
     expect(nav.getByRole("link", { name: "CV" })).toHaveAttribute("aria-current", "page")
     const cvNav = within(screen.getByRole("navigation", { name: "CV sections" }))
-    for (const link of cvNav.getAllByRole("link")) {
+    const links = cvNav.getAllByRole("link")
+    expect(links.map(link => link.textContent)).toEqual([
+      "Experience and education",
+      "Technical skills",
+      "Selected work",
+      "Publications",
+    ])
+    const ids = ["experience", "skills", "work", "publications"]
+    expect(links.map(link => (link as HTMLAnchorElement).hash.slice(1))).toEqual(ids)
+    expect(Array.from(document.querySelectorAll("main > [id]"), section => section.id)).toEqual(ids)
+    for (const link of links) {
       const id = (link as HTMLAnchorElement).hash.slice(1)
       const section = document.getElementById(id)
       expect(section).toBeInTheDocument()
@@ -291,9 +371,23 @@ describe("public portfolio", () => {
     expect(screen.getByRole("heading", { name: "Education" })).toBeInTheDocument()
   })
 
+  test("shows four Intellegens roles, both doctoral milestones and nine skill groups", () => {
+    renderPage("/cv/")
+    const career = within(screen.getByRole("region", { name: "Experience" }))
+    expect(career.getAllByText("Intellegens")).toHaveLength(4)
+    expect(career.getAllByRole("heading", { name: /Machine Learning Engineer/ })).toHaveLength(2)
+    const education = within(screen.getByRole("region", { name: "Education" }))
+    expect(education.getByText(/research in 2022.*awarded my PhD in 2024/)).toBeInTheDocument()
+    expect(
+      education.getByText("Master of Physics with Nanoscience and Technology"),
+    ).toBeInTheDocument()
+    const skills = within(screen.getByRole("region", { name: "Technical skills" }))
+    expect(skills.getAllByRole("heading", { level: 3 })).toHaveLength(9)
+  })
+
   test("offers the public PDF as a download relative to the configured base", () => {
     renderPage("/cv/")
-    const cv = screen.getByRole("link", { name: "Download CV" })
+    const cv = screen.getByRole("link", { name: "Download CV (PDF, 2 pages)" })
     expect(cv).toHaveAttribute("href", import.meta.env.BASE_URL + "Karl_Tassenberg_CV.pdf")
     expect(cv).toHaveAttribute("download")
   })
@@ -311,6 +405,10 @@ describe("public portfolio", () => {
     page => {
       renderPage(page === "home" ? "/" : `/${page}/`)
       const footer = within(screen.getByRole("contentinfo"))
+      expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+        "href",
+        "https://www.linkedin.com/in/karl-tassenberg-5642111a6/",
+      )
       expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
         "href",
         "https://github.com/ktassenberg",

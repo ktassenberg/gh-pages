@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" fill="none">
+  <defs>
+    <linearGradient id="base" x2="1" y2=".4">
+      <stop stop-color="#11243e"/>
+      <stop offset=".6" stop-color="#113e56"/>
+      <stop offset="1" stop-color="#122237"/>
+    </linearGradient>
+    <radialGradient id="peak">
+      <stop stop-color="#f8b557" stop-opacity=".8"/>
+      <stop offset=".42" stop-color="#ef8251" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#ef8251" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="basin">
+      <stop stop-color="#0aada9" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#06a69e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="sample" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.1" fill="#b4efef" opacity=".44"/>
+    </pattern>
+    <path id="contour" vector-effect="non-scaling-stroke" d="M-245 0C-238-83-165-113-82-111S6-148 89-148C186-148 251-79 236 5S152 93 74 112S-37 165-132 130S-252 52-245 0Z"/>
+    <g id="levels" stroke="currentColor" stroke-width="1.6">
+      <use href="#contour" transform="scale(.12)"/>
+      <use href="#contour" transform="scale(.20)"/>
+      <use href="#contour" transform="scale(.28)"/>
+      <use href="#contour" transform="scale(.36)"/>
+      <use href="#contour" transform="scale(.44)"/>
+      <use href="#contour" transform="scale(.52)"/>
+      <use href="#contour" transform="scale(.60)"/>
+      <use href="#contour" transform="scale(.68)"/>
+      <use href="#contour" transform="scale(.76)"/>
+      <use href="#contour" transform="scale(.84)"/>
+      <use href="#contour" transform="scale(.92)"/>
+      <use href="#contour"/>
+    </g>
+    <g id="focus" stroke="#fff4cd">
+      <circle r="7" fill="#fff4cd"/>
+      <circle r="15" stroke-width="2"/>
+      <circle r="26" stroke-dasharray="3 6"/>
+    </g>
+  </defs>
+  <path fill="url(#base)" d="M0 0H1200V500H0z"/>
+  <g transform="rotate(-14 600 250)">
+    <ellipse cx="260" cy="150" rx="430" ry="300" fill="url(#basin)"/>
+    <ellipse cx="830" cy="235" rx="320" ry="240" fill="url(#peak)"/>
+    <use href="#levels" color="#56e1d5" transform="translate(235 136) scale(1.42 1.58)"/>
+    <use href="#levels" color="#ffd192" transform="translate(824 235) scale(1.07 1.26)"/>
+    <use href="#levels" color="#57aebf" transform="translate(1196 502) rotate(-24) scale(.99 1.13)"/>
+    <use href="#levels" color="#5a9fb9" transform="translate(470 566) rotate(26) scale(1.26 1.03)"/>
+    <use href="#levels" color="#55b3c2" transform="translate(988 -125) rotate(14) scale(1.62 1.1)"/>
+  </g>
+  <path fill="url(#sample)" d="M0 0H1200V500H0z"/>
+  <path d="M0 329H273V500M273 329L457 185H814V0M814 185L1019 347H1200" stroke="#fff4da" stroke-dasharray="5 7" stroke-width="2" opacity=".8"/>
+  <use href="#focus" x="273" y="329"/>
+  <use href="#focus" x="814" y="185"/>
+  <g fill="#fff4da">
+    <circle cx="457" cy="185" r="5"/><circle cx="1019" cy="347" r="5"/>
+    <circle cx="142" cy="191" r="4"/><circle cx="365" cy="416" r="4"/>
+    <circle cx="945" cy="104" r="4"/><circle cx="688" cy="302" r="4"/>
+  </g>
+</svg>

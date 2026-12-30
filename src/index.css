@@ -145,7 +145,7 @@
     margin-inline: auto;
     padding-block: clamp(52px, 5.4vw, 80px);
   }
-  .cv-section:has(.cv-filter) {
+  .cv-intro + .cv-section {
     padding-top: clamp(42px, 4vw, 58px);
   }
   .cv-section + .cv-section {
@@ -192,6 +192,18 @@
       box-shadow 0.2s,
       border-color 0.2s;
   }
+  @media (min-width: 48em) {
+    .cv-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+    }
+    .cv-card:last-child:nth-child(odd) .cv-cover {
+      width: calc(50% - 12px);
+      align-self: stretch;
+      object-fit: cover;
+    }
+  }
   .cv-card:hover,
   .cv-card:focus-within {
     border-color: var(--teal);
@@ -225,6 +237,9 @@
   .cv-caption span {
     opacity: 0.65;
     margin-inline: 6px;
+  }
+  .cv-modal-title {
+    margin-bottom: 0;
   }
   .cv-open,
   .cv-modal-title {
@@ -297,7 +312,8 @@
   .cv-skill h3 {
     margin-block: 6px 8px;
   }
-  .cv-entry p:last-child,
+  .cv-entry p:not(.cv-caption),
+  .cv-entry ul,
   .cv-skill p,
   .cv-paper p {
     font-size: 0.95rem;
@@ -310,7 +326,16 @@
     color: var(--teal);
     font-size: 0.94rem;
   }
-  .cv-entry p:last-child {
+  .cv-entry ul {
+    padding-left: 1.15em;
+    list-style: disc;
+  }
+  .cv-entry li::marker {
+    color: var(--teal);
+  }
+  .cv-entry p:not(.cv-caption),
+  .cv-entry ul,
+  .cv-entry li + li {
     margin-top: 8px;
   }
   .cv-paper {
