@@ -186,11 +186,11 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/inter':
-        specifier: 6.0.1
-        version: 6.0.1
-      '@fontsource-variable/source-serif-4':
         specifier: 6.0.2
         version: 6.0.2
+      '@fontsource-variable/source-serif-4':
+        specifier: 6.0.3
+        version: 6.0.3
       '@mantine/core':
         specifier: 9.9.3
         version: 9.9.3(@mantine/hooks@9.9.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -327,11 +327,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/inter@6.0.1':
-    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
+  '@fontsource-variable/inter@6.0.2':
+    resolution: {integrity: sha512-uAlj+iKhhJb1UCISBoaEvsUrZXHK/ku2MP63EB9jTkODXic6Huob0PSAkXhWLuGEN7Ug5lpjDtGF/T56ku3tNA==}
 
-  '@fontsource-variable/source-serif-4@6.0.2':
-    resolution: {integrity: sha512-5sg7AUyv+h+nOM1vFmr1v/lq0Ud/8oAImPRlL1qVR3TclKjmrzzVEszwJE5h8dxaBdupsZ21+2ZoQLvtdOvbnA==}
+  '@fontsource-variable/source-serif-4@6.0.3':
+    resolution: {integrity: sha512-ZJvC+UPnoOwyH/4BUJwPMUK6n1/Ergkt/BrpLYbJnHw0pk7OAnKciGgje2mQ8jzyIvndylLT9szGLMS8XO+y9Q==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1732,9 +1732,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/inter@6.0.1': {}
+  '@fontsource-variable/inter@6.0.2': {}
 
-  '@fontsource-variable/source-serif-4@6.0.2': {}
+  '@fontsource-variable/source-serif-4@6.0.3': {}
 
   '@img/colour@1.1.0': {}
 
